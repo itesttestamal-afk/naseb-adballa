@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>כרטסת ספקים</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#eceff4;--surf:#fff;--ink:#1c2740;--mute:#667089;--line:#d8dde7;--acc:#1d5fd1;--accink:#fff;--w:#b3392b;--p:#17765a;--soft:#e4ebf8;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161f;--surf:#1b212d;--ink:#e8ecf4;--mute:#9aa4b8;--line:#2d3546;--acc:#6b9cf0;--accink:#10151f;--w:#ef8a7c;--p:#5cc7a1;--soft:#232c3f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161f;--surf:#1b212d;--ink:#e8ecf4;--mute:#9aa4b8;--line:#2d3546;--acc:#6b9cf0;--accink:#10151f;--w:#ef8a7c;--p:#5cc7a1;--soft:#232c3f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Heebo,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:780px;margin:0 auto;padding:16px 14px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.brand-logo{height:34px;width:auto;max-width:120px;object-fit:contain;border-radius:8px}
+.login-box{max-width:420px;margin:18px auto}
+.login-logo-wrap{display:flex;justify-content:center;margin-bottom:14px}
+.login-logo{max-height:92px;max-width:220px;width:auto;height:auto;object-fit:contain;border-radius:12px}
+nav{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto}
+nav a{padding:7px 14px;border-radius:9px;color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap}
+nav a.on{background:var(--acc);color:var(--accink)}
+h1{font-size:26px;margin:6px 0 12px}
+h2{font-size:17px;margin:22px 0 8px}
+.panel,.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.card{margin-bottom:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,button,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button,a.btn{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-block}
+button:disabled{opacity:.6;cursor:not-allowed}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.dng{color:var(--w);padding:5px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
+.login-grid{display:grid;grid-template-columns:1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var(--ink);white-space:nowrap}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.nm{font-weight:700;color:var(--ink);text-decoration:none}
+a.nm:hover{color:var(--acc)}
+.sub{font-size:13px;color:var(--mute)}
+.w{color:var(--w)}.p{color:var(--p)}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
+.ent{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.ent b{margin-inline-start:auto}
+.cmid{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.tag{padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.tag.work{color:var(--w)}.tag.pay{color:var(--p)}
+.wa{background:#1a7f45;color:#fff;border-radius:10px;padding:6px 12px;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:13px;color:var(--mute)}
+.stat b{font-size:19px}
+.empty{color:var(--mute);padding:14px 0}
+.late{border-color:var(--w)}
+.back{display:inline-block;margin-bottom:6px;color:var(--acc);text-decoration:none}
+.msg{margin-top:8px;color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:120px}
+textarea.code{font:13px/1.4 monospace;direction:ltr}
+.scroll{overflow-x:auto}
+label.row{flex-direction:row;color:var(--ink);font-size:14px;cursor:pointer}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{color:var(--mute);font-weight:500;font-size:13px}
+.toast{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:20;text-align:center}
+.pv{overflow:hidden}
+.sheet{--ink:#000;--mute:#444;--line:#999;--w:#a02c1f;--p:#0f6a4f;--surf:#fff;position:relative;width:210mm;min-height:297mm;padding:12mm;margin:0 auto;background:#fff;color:#000;box-shadow:0 1px 8px rgba(0,0,0,.25);font-size:13px}
+.sheet>*{position:relative;z-index:1}
+.sheet>.wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.09;pointer-events:none;z-index:0}
+.wm img{width:70%;transform:rotate(-25deg)}
+.sh{display:flex;align-items:center;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px}
+.sh img{height:42px;width:auto;flex:none}
+.sh .t{flex:1;min-width:0}
+.sh .sn{font-size:18px;font-weight:700}
+.sh .d{font-size:12px;white-space:nowrap}
+.sp{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 12px;font-size:15px}
+.sp span{color:#444}
+.sheet table{table-layout:fixed;width:100%;min-width:0;font-size:12px}
+.sheet th,.sheet td{padding:5px 4px;overflow-wrap:anywhere;border-bottom:1px solid #999;color:#000}
+.sheet th{font-weight:700;border-bottom:1.5px solid #000}
+.sheet thead{display:table-header-group}
+.sheet tr{break-inside:avoid}
+.sig{margin-top:40px;width:220px;margin-inline-start:auto;text-align:center;break-inside:avoid}
+.sig .ln{border-top:1px solid #000;margin-bottom:4px}
+@page{size:A4;margin:12mm}
+@media print{html,body{background:#fff}:root{padding:0}.wrap{padding:0;max-width:none}.top,.noprint{display:none!important}.pv{zoom:1!important;overflow:visible}.sheet{width:auto;min-height:0;padding:0;box-shadow:none}.sheet>.wm{position:fixed}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><img class="brand-logo" src="naseb1.jpg" alt="לוגו כרטסת ספקים" onerror="this.style.display='none'"><span>כרטסת ספקים</span></div>
+    <nav id="nav" hidden><a href="#today" data-v="today">דוח יומי</a><a href="#suppliers" data-v="suppliers">ספקים</a><a href="#reports" data-v="reports">דוחות</a><a href="#search" data-v="search">חיפוש</a></nav>
+    <button id="lo" data-act="logout" hidden>יציאה</button>
+  </div>
+  <main id="app"></main>
+</div>
+<div class="toast noprint" id="toast" role="status" hidden></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,setDoc,deleteDoc,writeBatch,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig={
+  apiKey:"AIzaSyDd6EdN7bnKhh7JkP1KgMArCGPHdNFN8MA",
+  authDomain:"naseb-4b9e7.firebaseapp.com",
+  projectId:"naseb-4b9e7",
+  storageBucket:"naseb-4b9e7.firebasestorage.app",
+  messagingSenderId:"470193108531",
+  appId:"1:470193108531:web:d114708e145963904a1546",
+  measurementId:"G-LXRNVN59Z9"
+};
+
+const LOGO='naseb1.jpg';
+const SCHOOL='בית ספר אלוגדאן הרב תחומי',ADMIN='נסיב עבדאללה',ROLE='מנהל אדמיניסטרטיבי';
+const TYPES={work:'עבודה',pay:'שילמתי לו'};
+const METH={check:'צ׳ק',cash:'מזומן',card:'אשראי',bank:'העברה בנקאית'};
+let db={suppliers:[],tx:[]};
+const mig=t=>{if(t.type==='exp')t.type='work';else if(t.type==='inc'){t.type='pay';t.paid=true;t.method=t.method||''}if(t.type==='work')t.paid=true};
+const migrate=()=>db.tx.forEach(mig);
+let fdb,auth,UID=null,unsubs=[],ready={s:false,t:false},pending=false;
+const configured=!!firebaseConfig.apiKey;
+if(configured){
+  const fapp=initializeApp(firebaseConfig);auth=getAuth(fapp);
+  try{fdb=initializeFirestore(fapp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fdb=getFirestore(fapp)}
+}
+const P=p=>`users/${UID}/${p}`;
+const fail=e=>{console.error(e);toast('השמירה נכשלה. בדקו חיבור לאינטרנט.')};
+const putS=x=>setDoc(doc(fdb,P('suppliers/'+x.id)),x).catch(fail);
+const putT=x=>setDoc(doc(fdb,P('tx/'+x.id)),x).catch(fail);
+const delT=id=>deleteDoc(doc(fdb,P('tx/'+id))).catch(fail);
+const delS=id=>{const b=writeBatch(fdb);b.delete(doc(fdb,P('suppliers/'+id)));db.tx.filter(t=>t.sid===id).forEach(t=>b.delete(doc(fdb,P('tx/'+t.id))));return b.commit().catch(fail)};
+function startSync(){
+  ready={s:false,t:false};
+  const er=e=>{console.error(e);toast('שגיאת סנכרון. בדקו הרשאות וחיבור.')};
+  unsubs.push(onSnapshot(collection(fdb,P('suppliers')),sn=>{db.suppliers=sn.docs.map(d=>d.data());ready.s=true;refresh()},er));
+  unsubs.push(onSnapshot(collection(fdb,P('tx')),sn=>{db.tx=sn.docs.map(d=>d.data());migrate();ready.t=true;refresh()},er));
+  app.innerHTML='<div class="empty">טוען נתונים…</div>';
+}
+function stopSync(){unsubs.forEach(f=>f());unsubs=[];ready={s:false,t:false};db={suppliers:[],tx:[]}}
+function refresh(){
+  if(!(ready.s&&ready.t))return;
+  const a=document.activeElement;
+  if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){pending=true;return}
+  pending=false;render();
+}
+document.addEventListener('focusout',()=>{if(pending)setTimeout(refresh,50)});
+function vLogin(){
+  app.innerHTML=`<div class="login-box"><div class="login-logo-wrap"><img class="login-logo" src="${LOGO}" alt="לוגו" onerror="this.parentElement.style.display='none'"></div><h1 style="text-align:center">כניסה</h1><form class="panel login-grid" id="fLogin"><label>אימייל<input name="email" type="email" autocomplete="username" required></label><label>סיסמה<input name="password" type="password" autocomplete="current-password" required></label><button class="pri">כניסה</button></form><div class="msg" id="lm" style="text-align:center"></div></div>`;
+}
+async function importOld(file){
+  const m=$('impm');
+  try{
+    const p=JSON.parse(await file.text());
+    if(!p||!Array.isArray(p.suppliers)||!Array.isArray(p.tx))throw 0;
+    const ops=[...p.suppliers.map(x=>['suppliers/'+x.id,{id:String(x.id),name:String(x.name||''),phone:String(x.phone||'')}]),
+      ...p.tx.map(x=>{const t={id:String(x.id),sid:String(x.sid),type:x.type,amount:Number(x.amount)||0,date:String(x.date||''),note:String(x.note||''),method:x.method||'',paid:!!x.paid};mig(t);return['tx/'+t.id,t]})];
+    m.textContent='מייבא…';
+    for(let i=0;i<ops.length;i+=400){const b=writeBatch(fdb);ops.slice(i,i+400).forEach(([path,d])=>b.set(doc(fdb,P(path)),d));await b.commit()}
+    m.textContent=`יובאו ${p.suppliers.length} ספקים ו־${p.tx.length} רישומים.`;
+  }catch(e){m.textContent='הקובץ אינו תקין או שהייבוא נכשל.'}
+}
+const app=document.getElementById('app');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+const fd=s=>s?s.split('-').reverse().join('/'):'';
+const money=n=>'₪'+Number(n).toLocaleString('he-IL',{maximumFractionDigits:2});
+const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID().slice(0,12):Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sup=id=>db.suppliers.find(s=>s.id===id);
+const tot=l=>{let w=0,p=0;l.forEach(t=>{if(t.type==='work')w+=t.amount;else if(t.paid)p+=t.amount});return{w,p,d:w-p}};
+const debtB=d=>`<b class="${d>0?'w':'p'}">${money(d)}</b>`;
+const byName=(a,b)=>a.name.localeCompare(b.name,'he');
+const byDate=(a,b)=>a.date.localeCompare(b.date)||(a.created||0)-(b.created||0);
+const ledger=id=>db.tx.filter(t=>t.sid===id).sort(byDate);
+let day=today(),tt;
+let R={sid:'',f:'',t:'',sel:new Set()};
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+
+const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
+const waBtn=(s,text)=>{const u=waUrl(s,text);return u?`<a class="wa" href="${u}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>`:'<span class="sub">אין טלפון לשליחה</span>'};
+
+const entRow=(t,o={})=>{const s=sup(t.sid),pay=t.type==='pay';
+  return `<div class="ent"><span class="tag ${t.type}">${TYPES[t.type]}</span>${o.sup?`<a class="nm" href="#sup-${t.sid}">${esc(s?s.name:'ספק שנמחק')}</a>`:''}${o.date?`<span class="sub">${fd(t.date)}</span>`:''}${pay&&t.method?`<span class="sub">${METH[t.method]}</span>`:''}${t.note?`<span class="sub">${esc(t.note)}</span>`:''}<b class="${pay?'p':'w'}">${money(t.amount)}</b>${pay?`<label class="chk"><input type="checkbox" data-act="paid" data-id="${t.id}" ${t.paid?'checked':''}>שולם</label>`:''}</div>`};
+
+/* ---------- Excel ---------- */
+const mk=(rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));return ws};
+const book=()=>{const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};return wb};
+function saveX(wb,name){
+  if(typeof XLSX==='undefined'){toast('ספריית האקסל לא נטענה. בדקו חיבור לאינטרנט ורעננו.');return}
+  XLSX.writeFile(wb,name.replace(/[\\/:*?"<>|]/g,'-'));
+}
+function exportAll(){
+  if(typeof XLSX==='undefined'){saveX();return}
+  const wb=book(),sl=[...db.suppliers].sort(byName);let W=0,P=0,D=0;
+  const rows=sl.map(s=>{const t=tot(db.tx.filter(x=>x.sid===s.id));W+=t.w;P+=t.p;D+=t.d;return[s.name,s.phone||'',t.w,t.p,t.d]});
+  XLSX.utils.book_append_sheet(wb,mk([[SCHOOL],['ריכוז ספקים: '+fd(today())],[],['שם ספק','טלפון','סה״כ עבודות','סה״כ שילמתי לו','חוב שאני חייב לו'],...rows,[],['סה״כ','',W,P,D]],[28,16,16,18,20]),'ספקים');
+  const all=[...db.tx].sort(byDate).map(t=>{const s=sup(t.sid);return[s?s.name:'ספק שנמחק',fd(t.date),TYPES[t.type],t.method?METH[t.method]:'',t.note||'',t.amount,t.type==='pay'?(t.paid?'כן':'מתוכנן'):'']});
+  XLSX.utils.book_append_sheet(wb,mk([['ספק','תאריך','סוג','שיטת תשלום','הערה','סכום','שולם בפועל'],...all],[26,12,12,16,28,12,12]),'כל הרישומים');
+  saveX(wb,'ספקים-'+today()+'.xlsx');
+}
+function exportSup(id){
+  const s=sup(id);if(!s)return;
+  if(typeof XLSX==='undefined'){saveX();return}
+  const l=ledger(id),t=tot(l);let run=0;
+  const rows=l.map(x=>{if(x.type==='work')run+=x.amount;else if(x.paid)run-=x.amount;const pay=x.type==='pay';return[fd(x.date),TYPES[x.type],((pay&&x.method?METH[x.method]+' ':'')+(x.note||'')).trim(),pay?'':x.amount,pay?x.amount:'',run,pay&&!x.paid?'מתוכנן':'']});
+  const wb=book();
+  XLSX.utils.book_append_sheet(wb,mk([[SCHOOL],['כרטסת ספק'],['שם הספק:',s.name],['טלפון:',s.phone||''],['תאריך הפקה:',fd(today())],[],['תאריך','סוג','פירוט','עבודה','שילמתי לו','חוב שנותר','סטטוס'],...rows,[],['סה״כ','','',t.w,t.p,t.d,''],[],[],['חתימה: '+ADMIN+', '+ROLE]],[12,14,32,14,14,14,12]),'כרטסת');
+  saveX(wb,'כרטסת-'+s.name+'.xlsx');
+}
+
+/* ---------- views ---------- */
+function vToday(){
+  app.innerHTML=`<h1>דוח יומי</h1>
+  <div class="bar"><button data-act="prev">יום קודם</button><input type="date" id="dayIn" value="${day}" aria-label="תאריך"><button data-act="next">יום הבא</button><button data-act="now">היום</button></div>
+  <div id="hs"></div>
+  <div class="bar"><input id="hq" placeholder="חיפוש ספק לפי שם" style="flex:1"><button data-act="xall">ייצוא כל הספקים לאקסל</button></div>
+  <div id="hl"></div>`;
+  homeList();
+}
+function homeList(){
+  const q=($('hq')?.value||'').trim().toLowerCase();
+  const dayTx=db.tx.filter(t=>t.date===day);
+  const rows=db.suppliers.map(s=>({s,e:dayTx.filter(t=>t.sid===s.id),d:tot(db.tx.filter(t=>t.sid===s.id)).d}));
+  const sum=ty=>dayTx.filter(t=>t.type===ty).reduce((a,t)=>a+t.amount,0);
+  $('hs').innerHTML=`<div class="stats"><div class="stat"><span>עבודות ביום זה</span><b class="w">${money(sum('work'))}</b></div><div class="stat"><span>שילמתי ביום זה</span><b class="p">${money(sum('pay'))}</b></div><div class="stat"><span>חוב שאני חייב לכל הספקים</span>${debtB(rows.reduce((a,r)=>a+r.d,0))}</div></div>`;
+  const l=rows.filter(r=>!q||r.s.name.toLowerCase().includes(q)).sort((a,b)=>(b.e.length>0)-(a.e.length>0)||byName(a.s,b.s));
+  const late=db.tx.filter(t=>t.type==='pay'&&!t.paid&&t.date<today()).sort(byDate);
+  $('hl').innerHTML=(late.length?`<h2>תשלומים באיחור (${late.length})</h2><div class="card late">${late.map(t=>entRow(t,{sup:1,date:1})).join('')}</div>`:'')+
+  `<h2>ספקים</h2>`+(l.length?l.map(({s,e,d})=>`<div class="card"><div class="ctop"><div class="main"><a class="nm" href="#sup-${s.id}" style="font-size:18px">${esc(s.name)}</a><span class="sub">${esc(s.phone||'ללא טלפון')}</span></div><div style="text-align:end"><span class="sub">חוב שאני חייב</span><br>${debtB(d)}</div></div>${e.length?e.map(t=>entRow(t)).join(''):'<div class="ent"><span class="sub">אין רישומים ליום זה</span></div>'}<div class="cmid"><a class="nm" href="#sup-${s.id}">פתיחת כרטסת</a></div></div>`).join(''):`<div class="panel empty">${db.suppliers.length?'לא נמצאו ספקים.':'עדיין אין ספקים. הוסיפו ספק בלשונית ספקים.'}</div>`);
+}
+
+function vSups(){
+  app.innerHTML=`<h1>ספקים</h1>
+  <form class="panel grid" id="fSup"><label>שם ספק<input name="name" required></label><label>מספר טלפון<input name="phone" type="tel" inputmode="tel"></label><button class="pri">הוספת ספק</button></form>
+  <h2>רשימת ספקים</h2><div class="bar"><input id="q" placeholder="חיפוש לפי שם או טלפון" style="flex:1"></div><div class="panel" id="list"></div>
+  <details class="panel" style="margin-top:16px"><summary>ייבוא נתונים מהגרסה הישנה</summary><p class="msg">בחרו את קובץ הגיבוי (JSON) ששמרתם מהגרסה הישנה. אפשר לייבא שוב בלי ליצור כפילויות.</p><input type="file" id="impf" accept=".json,application/json"><div class="msg" id="impm"></div></details>`;
+  supList();
+}
+function supList(){
+  const q=($('q')?.value||'').trim().toLowerCase();
+  const l=db.suppliers.filter(s=>!q||s.name.toLowerCase().includes(q)||(s.phone||'').includes(q)).sort(byName);
+  $('list').innerHTML=l.length?l.map(s=>`<div class="row"><div class="main"><a class="nm" href="#sup-${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.phone||'ללא טלפון')}</span></div><div style="text-align:end"><span class="sub">חוב שאני חייב</span><br>${debtB(tot(db.tx.filter(x=>x.sid===s.id)).d)}</div></div>`).join(''):`<div class="empty">${db.suppliers.length?'לא נמצאו ספקים.':'עדיין אין ספקים. הוסיפו את הראשון בטופס למעלה.'}</div>`;
+}
+
+function vSup(id){
+  const s=sup(id);
+  if(!s){app.innerHTML='<a class="back" href="#suppliers">חזרה לספקים</a><div class="empty">הספק לא נמצא.</div>';return}
+  const l=ledger(id),t=tot(l);let run=0;
+  const rows=l.map(x=>{const pay=x.type==='pay';if(!pay)run+=x.amount;else if(x.paid)run-=x.amount;
+    return `<tr><td>${fd(x.date)}</td><td><span class="tag ${x.type}">${TYPES[x.type]}</span> ${pay&&x.method?esc(METH[x.method]):''} ${esc(x.note)}</td><td class="w">${pay?'':money(x.amount)}</td><td class="p">${pay?money(x.amount):''}${pay&&!x.paid?' <span class="sub">מתוכנן</span>':''}</td><td><b>${money(run)}</b></td><td>${pay?`<label class="chk"><input type="checkbox" data-act="paid" data-id="${x.id}" ${x.paid?'checked':''}>שולם</label>`:''}<button class="dng" data-del="tx" data-id="${x.id}">מחיקה</button></td></tr>`}).join('');
+  app.innerHTML=`<a class="back" href="#today">חזרה לדוח היומי</a>
+  <div class="bar" style="justify-content:space-between"><div><h1 style="margin:0">${esc(s.name)}</h1>${s.phone?`<a href="tel:${esc(s.phone)}" class="nm">${esc(s.phone)}</a>`:'<span class="sub">ללא טלפון</span>'}</div><div class="bar" style="margin:0"><button data-act="esup">עריכת שם וטלפון</button><button class="dng" data-del="sup" data-id="${id}">מחיקת ספק</button></div></div>
+  <form class="panel grid" id="fEdit" hidden style="margin-bottom:12px"><label>שם ספק<input name="name" value="${esc(s.name)}" required></label><label>מספר טלפון<input name="phone" type="tel" inputmode="tel" value="${esc(s.phone||'')}"></label><button class="pri">שמירה</button><button type="button" data-act="esupx">ביטול</button></form>
+  <div class="bar"><button data-act="xsup" data-id="${id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${id}">מסמך להדפסה</a></div>
+  <div class="stats"><div class="stat"><span>סה״כ עבודות שעבד אצלי</span><b class="w">${money(t.w)}</b></div><div class="stat"><span>סה״כ שילמתי לו</span><b class="p">${money(t.p)}</b></div><div class="stat"><span>חוב שאני חייב לו</span>${debtB(t.d)}</div></div>
+  <form class="panel grid" id="fTx" data-sid="${id}">
+   <label>סוג רישום<select name="type" id="ty"><option value="work">עבודה שעבד אצלי (מוסיף לחוב)</option><option value="pay">שילמתי לו (מקטין את החוב)</option></select></label>
+   <label>תאריך<input name="date" type="date" value="${today()}" required></label>
+   <label>סכום<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
+   <label id="lm" hidden>שיטת תשלום<select name="method"><option value="check">צ׳ק</option><option value="cash">מזומן</option><option value="card">אשראי</option><option value="bank">העברה בנקאית</option></select></label>
+   <label>הערה<input name="note"></label>
+   <label class="chk" id="lp" hidden><input type="checkbox" name="paid" checked>שולם בפועל</label>
+   <button class="pri">הוספה לכרטסת</button></form>
+  <h2>כרטסת</h2><div class="panel scroll">${l.length?`<table><thead><tr><th>תאריך</th><th>פירוט</th><th>עבודה</th><th>שילמתי</th><th>חוב שנותר</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">הכרטסת ריקה. הוסיפו עבודה או תשלום בטופס למעלה.</div>'}</div>`;
+}
+
+function vPrint(id){
+  const s=sup(id);
+  if(!s){app.innerHTML='<a class="back" href="#suppliers">חזרה לספקים</a><div class="empty">הספק לא נמצא.</div>';return}
+  const l=ledger(id),t=tot(l);let run=0;
+  const rows=l.map(x=>{const pay=x.type==='pay';if(!pay)run+=x.amount;else if(x.paid)run-=x.amount;
+    return `<tr><td>${fd(x.date)}</td><td>${TYPES[x.type]}</td><td>${pay&&x.method?esc(METH[x.method])+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</td><td>${pay?'':money(x.amount)}</td><td>${pay?money(x.amount):''}</td><td>${money(run)}</td></tr>`}).join('');
+  app.innerHTML=`<div class="noprint"><a class="back" href="#sup-${id}">חזרה לכרטסת</a><div class="bar"><button class="pri" data-act="print">הדפסה / שמירה כ־PDF</button></div></div>
+  <div class="pv" id="pv"><div class="sheet" id="sheet"><div class="wm"><img src="${LOGO}" alt="" onerror="this.parentElement.style.display='none'"></div>
+  <div class="sh"><img src="${LOGO}" alt="לוגו" onerror="this.style.display='none'"><div class="t"><div class="sn">${SCHOOL}</div><div>כרטסת ספק</div></div><div class="d">${fd(today())}</div></div>
+  <div class="sp"><div><span>שם הספק:</span> <b>${esc(s.name)}</b></div><div><span>טלפון:</span> <b>${esc(s.phone||'')}</b></div></div>
+  <table><colgroup><col style="width:13%"><col style="width:12%"><col style="width:29%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>תאריך</th><th>סוג</th><th>פירוט</th><th>עבודה</th><th>שילמתי לו</th><th>חוב שנותר</th></tr></thead><tbody>${rows||'<tr><td colspan="6">אין רישומים.</td></tr>'}</tbody>
+  <tfoot><tr><th colspan="3">סה״כ</th><th>${money(t.w)}</th><th>${money(t.p)}</th><th>${money(t.d)}</th></tr></tfoot></table>
+  <div class="sig"><div class="ln"></div><b>${ADMIN}</b><div>${ROLE}</div></div></div></div>`;
+  fitPrint();
+}
+function fitPrint(){const pv=$('pv'),sh=$('sheet');if(!pv||!sh)return;pv.style.zoom='';const w=sh.offsetWidth,a=app.clientWidth;if(w>a)pv.style.zoom=(a/w).toFixed(3)}
+window.addEventListener('resize',fitPrint);
+
+const repList=()=>R.sid?ledger(R.sid).filter(x=>(!R.f||x.date>=R.f)&&(!R.t||x.date<=R.t)):[];
+function repMsg(s,sel){
+  const w=sel.filter(x=>x.type==='work'),p=sel.filter(x=>x.type==='pay'),sm=a=>money(a.reduce((n,x)=>n+x.amount,0));
+  const parts=[`שלום ${s.name},`];
+  if(w.length)parts.push('העבודות שביצעת אצלנו:\n'+w.map(x=>`${fd(x.date)}${x.note?' '+x.note:''}: ${money(x.amount)}`).join('\n')+`\nסה״כ עבודות: ${sm(w)}`);
+  if(p.length)parts.push('התשלומים ששולמו לך:\n'+p.map(x=>`${fd(x.date)}${x.method?' ('+METH[x.method]+')':''}${x.note?' '+x.note:''}${x.paid?'':' (מתוכנן)'}: ${money(x.amount)}`).join('\n')+`\nסה״כ תשלומים: ${sm(p)}`);
+  if(!w.length&&!p.length)parts.push('לא נבחרו רישומים.');
+  return parts.join('\n\n');
+}
+function vReports(){
+  const sl=[...db.suppliers].sort(byName);
+  if(R.sid&&!sup(R.sid))R.sid='';
+  R.sel=new Set(repList().map(x=>x.id));
+  app.innerHTML=`<h1>דוחות</h1>
+  <div class="panel grid"><label>ספק<select id="rs"><option value="">בחרו ספק</option>${sl.map(s=>`<option value="${s.id}" ${s.id===R.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  <label>מתאריך<input type="date" id="rf" value="${R.f}"></label><label>עד תאריך<input type="date" id="rt" value="${R.t}"></label></div>
+  <div id="rb"></div>`;
+  repBody();
+}
+function repBody(){
+  const b=$('rb'),s=sup(R.sid);
+  if(!s){b.innerHTML='<div class="empty">בחרו ספק כדי להציג את הרישומים שלו.</div>';return}
+  const l=repList();
+  b.innerHTML=`<h2>בחירת רישומים לשליחה</h2><div class="bar"><button data-act="rall">בחירת הכול</button><button data-act="rwork">עבודות בלבד</button><button data-act="rpay">תשלומים בלבד</button><button data-act="rnone">ניקוי בחירה</button></div>
+  <div class="panel">${l.length?l.map(x=>{const pay=x.type==='pay';return `<label class="row"><input type="checkbox" data-act="rsel" data-id="${x.id}" ${R.sel.has(x.id)?'checked':''}><span class="tag ${x.type}">${TYPES[x.type]}</span><span class="main"><span>${fd(x.date)}</span><span class="sub">${pay&&x.method?METH[x.method]+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</span></span><b class="${pay?'p':'w'}">${money(x.amount)}</b></label>`}).join(''):'<div class="empty">אין רישומים בתאריכים שנבחרו.</div>'}</div>
+  <h2>ההודעה לספק</h2><div class="panel"><div class="sub" id="rc"></div><textarea id="rm" style="margin-top:6px"></textarea><div class="msg" id="rw" hidden>ההודעה ארוכה מאוד וייתכן שלא תישלח במלואה. צמצמו את הבחירה או שלחו לספק את מסמך ההדפסה כקובץ.</div><div class="bar" style="margin:8px 0 0" id="rl"></div></div>
+  <h2>מסמכים</h2><div class="bar"><button data-act="xsup" data-id="${s.id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${s.id}">מסמך להדפסה</a></div>`;
+  repMsgRefresh();
+}
+function repMsgRefresh(){
+  const s=sup(R.sid);if(!s||!$('rm'))return;
+  const sel=repList().filter(x=>R.sel.has(x.id));
+  $('rc').textContent=sel.length?`נבחרו ${sel.length} רישומים`:'לא נבחרו רישומים';
+  $('rm').value=repMsg(s,sel);repLink();
+}
+function repLink(){const s=sup(R.sid),m=$('rm');if(!s||!m)return;$('rl').innerHTML=waBtn(s,m.value);$('rw').hidden=m.value.length<=2500}
+
+function vSearch(){
+  app.innerHTML=`<h1>חיפוש</h1><div class="panel grid">
+  <label>שם ספק או הערה<input id="sn"></label><label>מתאריך<input id="sf" type="date"></label><label>עד תאריך<input id="st" type="date"></label>
+  <label>סוג<select id="sy"><option value="">הכול</option><option value="work">עבודות</option><option value="pay">שילמתי לו</option></select></label></div>
+  <div id="res" style="margin-top:12px"></div>`;
+  searchRes();
+}
+function searchRes(){
+  const n=$('sn').value.trim().toLowerCase(),f=$('sf').value,t=$('st').value,y=$('sy').value;
+  const l=db.tx.filter(x=>{const s=sup(x.sid);return(!n||(s&&s.name.toLowerCase().includes(n))||(x.note||'').toLowerCase().includes(n))&&(!f||x.date>=f)&&(!t||x.date<=t)&&(!y||x.type===y)}).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+  const d=tot(l);
+  $('res').innerHTML=l.length?`<div class="stats"><div class="stat"><span>עבודות</span><b class="w">${money(d.w)}</b></div><div class="stat"><span>שילמתי</span><b class="p">${money(d.p)}</b></div><div class="stat"><span>הפרש</span>${debtB(d.d)}</div></div><div class="card">${l.map(x=>entRow(x,{sup:1,date:1})).join('')}</div>`:'<div class="empty">לא נמצאו רשומות.</div>';
+}
+
+function render(){
+  if(!UID||!(ready.s&&ready.t))return;
+  const h=location.hash.slice(1)||'today';
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===h||((h.startsWith('sup-')||h.startsWith('print-'))&&a.dataset.v==='suppliers')));
+  if(h.startsWith('sup-'))vSup(h.slice(4));else if(h.startsWith('print-'))vPrint(h.slice(6));else({today:vToday,suppliers:vSups,search:vSearch,reports:vReports}[h]||vToday)();
+}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,d=new FormData(f),btn=f.querySelector('button.pri');
+  if(f.id==='fLogin'){
+    const m=$('lm');m.textContent='נכנס…';if(btn)btn.disabled=true;
+    signInWithEmailAndPassword(auth,d.get('email').trim(),d.get('password')).catch(()=>{m.textContent='אימייל או סיסמה שגויים.';if(btn)btn.disabled=false});
+  }
+  if(f.id==='fSup'){
+    const name=d.get('name').trim();
+    if(db.suppliers.some(s=>s.name.trim().toLowerCase()===name.toLowerCase())){toast('ספק בשם זה כבר קיים ברשימה.');return}
+    const x={id:uid(),name,phone:d.get('phone').trim()};db.suppliers.push(x);putS(x);vSups();
+  }
+  if(f.id==='fEdit'){const sid=location.hash.slice(5),x=sup(sid);if(x){x.name=d.get('name').trim();x.phone=d.get('phone').trim();putS(x);vSup(sid)}}
+  if(f.id==='fTx'){
+    const pay=d.get('type')==='pay';
+    const nt={id:uid(),sid:f.dataset.sid,type:d.get('type'),amount:parseFloat(d.get('amount'))||0,date:d.get('date'),note:d.get('note').trim(),method:pay?d.get('method'):'',paid:pay?!!d.get('paid'):true,created:Date.now()};
+    db.tx.push(nt);putT(nt);vSup(f.dataset.sid);
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.act==='paid'){const x=db.tx.find(v=>v.id===t.dataset.id);if(x){x.paid=t.checked;putT(x);render()}}
+  if(t.id==='dayIn'&&t.value){day=t.value;vToday()}
+  if(t.id==='impf'&&t.files[0])importOld(t.files[0]);
+  if(t.id==='ty'){const p=t.value==='pay';$('lm').hidden=!p;$('lp').hidden=!p}
+  if(t.id==='rs'){R.sid=t.value;R.sel=new Set(repList().map(x=>x.id));repBody()}
+  if(t.id==='rf'||t.id==='rt'){R[t.id==='rf'?'f':'t']=t.value;R.sel=new Set(repList().map(x=>x.id));repBody()}
+  if(t.dataset.act==='rsel'){t.checked?R.sel.add(t.dataset.id):R.sel.delete(t.dataset.id);repMsgRefresh()}
+  if(['sf','st','sy'].includes(t.id))searchRes();
+});
+document.addEventListener('input',e=>{
+  const i=e.target.id;
+  if(i==='q')supList();
+  if(i==='hq')homeList();
+  if(i==='sn')searchRes();
+  if(i==='rm')repLink();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='prev'||a==='next'){const d=new Date(day+'T12:00:00');d.setDate(d.getDate()+(a==='next'?1:-1));day=iso(d);vToday()}
+  if(a==='now'){day=today();vToday()}
+  if(a==='xall')exportAll();
+  if(a==='print')window.print();
+  if(a==='logout')signOut(auth);
+  if(a==='xsup')exportSup(b.dataset.id);
+  if(['rall','rwork','rpay','rnone'].includes(a)){const m={rall:()=>true,rwork:x=>x.type==='work',rpay:x=>x.type==='pay',rnone:()=>false};R.sel=new Set(repList().filter(m[a]).map(x=>x.id));repBody()}
+  if(a==='esup'){$('fEdit').hidden=false;$('fEdit').elements.name.focus()}
+  if(a==='esupx')$('fEdit').hidden=true;
+  if(b.dataset.del){
+    if(!b.dataset.armed){b.dataset.armed='1';b.textContent='בטוחים? לחצו שוב';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.del==='sup'?'מחיקת ספק':'מחיקה'}},4000);return}
+    if(b.dataset.del==='tx'){const x=db.tx.find(v=>v.id===b.dataset.id);db.tx=db.tx.filter(v=>v.id!==b.dataset.id);delT(b.dataset.id);vSup(x.sid)}
+    else{delS(b.dataset.id);db.tx=db.tx.filter(v=>v.sid!==b.dataset.id);db.suppliers=db.suppliers.filter(v=>v.id!==b.dataset.id);location.hash='suppliers'}
+  }
+});
+if(configured){
+  onAuthStateChanged(auth,u=>{
+    if(u){UID=u.uid;$('lo').hidden=false;$('nav').hidden=false;startSync()}
+    else{stopSync();UID=null;$('lo').hidden=true;$('nav').hidden=true;vLogin()}
+  });
+}else{
+  app.innerHTML='<h1>צריך להגדיר Firebase</h1><p class="msg">פתחו את הקובץ index.html והדביקו את ההגדרות של Firebase במקום המסומן בראש הסקריפט. ההוראות בקובץ instructions.html.</p>';
+}
+</script>
+</body>
+</html>
