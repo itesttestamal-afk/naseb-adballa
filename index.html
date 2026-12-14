@@ -400,7 +400,7 @@ async function sendDocToWhatsApp(d){
   try{
     const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:d.title||fname});
+      await navigator.share({files:[file]});
       return;
     }
   }catch(e){if(e&&e.name==='AbortError')return}
@@ -410,7 +410,7 @@ async function sendDocToWhatsApp(d){
   if(n&&n[0]==='0')n='972'+n.slice(1);
   const url=n?`https://wa.me/${n}`:'https://web.whatsapp.com/';
   window.open(url,'_blank','noopener');
-  toast(`תמונת המסמך ${fname} ירדה — צרף אותה בשיחת הווטסאפ שנפתחה.`);
+  toast(`תמונת המסמך ${fname} ירדה — צרף אותה בווטסאפ שנפתח.`);
 }
 
 const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
