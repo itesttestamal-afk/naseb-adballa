@@ -306,17 +306,17 @@ async function processDocFile(file){
   return {dataUrl,mime:'image/jpeg',fileName:file.name};
 }
 
+function dataUrlToFile(dataUrl,name,mime){
+  const arr=dataUrl.split(','),bstr=atob(arr[1]);
+  let n=bstr.length;const u8=new Uint8Array(n);
+  while(n--)u8[n]=bstr.charCodeAt(n);
+  return new File([u8],name,{type:mime});
+}
+
 function docFileName(d){
   const ext=d.mime==='application/pdf'?'.pdf':'.jpg';
   const base=(d.title||d.fileName||'מסמך').replace(/[\\/:*?"<>|]/g,'-');
   return base.toLowerCase().endsWith(ext)?base:base+ext;
-}
-
-function normPhone(phone){
-  let n=(phone||'').replace(/\D/g,'');
-  if(!n)return'';
-  if(n[0]==='0')n='972'+n.slice(1);
-  return n;
 }
 
 /* ---------- Document Viewer / Editor / Print / Share Modal ---------- */
@@ -394,20 +394,19 @@ function downloadDocFile(d){
   a.remove();
 }
 
-function sendDocToWhatsApp(d){
+async function sendDocToWhatsApp(d){
   const fname=docFileName(d);
-  const s=sup(d.sid);
-  const phone=normPhone(s?.phone);
-  downloadDocFile(d);
-  if(phone){
-    window.open(`https://wa.me/${phone}`,'_blank','noopener');
-    toast(`נפתח ווטסאפ למספר ${s.phone} והקובץ ${fname} ירד לצרף.`);
-  }else{
-    toast(`הקובץ ${fname} ירד — אין מספר טלפון רשום בכרטסת.`);
-  }
+  try{
+    const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file]});
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+  toast('הדפדפן לא תומך בשיתוף קובץ ישיר. אפשר להוריד את הקובץ ולצרף בווטסאפ.');
 }
 
-const waUrl=(s,text)=>{const n=normPhone(s.phone);if(!n)return'';return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
+const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
 const waBtn=(s,text)=>{const u=waUrl(s,text);return u?`<a class="wa" href="${u}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>`:'<span class="sub">אין טלפון לשליחה</span>'};
 
 const entRow=(t,o={})=>{const s=sup(t.sid),pay=t.type==='pay',dc=docForTx(t.id);
