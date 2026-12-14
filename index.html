@@ -313,6 +313,12 @@ function dataUrlToFile(dataUrl,name,mime){
   return new File([u8],name,{type:mime});
 }
 
+function docFileName(d){
+  const ext=d.mime==='application/pdf'?'.pdf':'.jpg';
+  const base=(d.title||d.fileName||'מסמך').replace(/[\\/:*?"<>|]/g,'-');
+  return base.toLowerCase().endsWith(ext)?base:base+ext;
+}
+
 /* ---------- Document Viewer / Editor / Print / Share Modal ---------- */
 function openDocModal(docId,startEdit=false){
   const d=db.docs.find(x=>x.id===docId);
@@ -369,36 +375,42 @@ function renderDocModal(){
 
   $('dmBody').innerHTML=infoBox+preview;
 
-  const waText=`שלום ${s?s.name:''},\nמצורף מסמך מתאריך ${fd(d.date)}${d.title?' - '+d.title:''}${tx?`\nעבור ${TYPES[tx.type]} בסך ${money(tx.amount)}`:''}.`;
-  const waLink=s?waUrl(s,waText):'';
-
   $('dmFoot').innerHTML=`
-    ${waLink?`<a class="wa" href="${waLink}" target="_blank" rel="noopener">שליחה ללקוח (וואטסאפ)</a>`:''}
-    <button class="pri" data-act="shareDoc" data-id="${d.id}">שיתוף / הורדת קובץ לשליחה</button>
+    <button class="wa" data-act="waDoc" data-id="${d.id}">שליחה בווטסאפ</button>
+    <button class="pri" data-act="downloadDoc" data-id="${d.id}">הורדת קובץ</button>
     <button data-act="printDoc">הדפסה</button>
     <button data-act="editDoc">ערוך מסמך</button>
     <button class="dng" data-del="doc" data-id="${d.id}" style="margin-inline-start:auto">מחיקה</button>
   `;
 }
 
-async function shareOrDownloadDoc(d){
-  const ext=d.mime==='application/pdf'?'.pdf':'.jpg';
-  const base=(d.title||d.fileName||'מסמך').replace(/[\\/:*?"<>|]/g,'-');
-  const fname=base.toLowerCase().endsWith(ext)?base:base+ext;
-  try{
-    const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:d.title||'מסמך',text:`מסמך מתאריך ${fd(d.date)}`});
-      return;
-    }
-  }catch(e){if(e&&e.name==='AbortError')return}
+function downloadDocFile(d){
+  const fname=docFileName(d);
   const a=document.createElement('a');
   a.href=d.dataUrl;
   a.download=fname;
   document.body.appendChild(a);
   a.click();
   a.remove();
-  toast('הקובץ ירד — ניתן לצרף אותו מיד ללקוח.');
+}
+
+async function sendDocToWhatsApp(d){
+  const fname=docFileName(d);
+  const s=sup(d.sid);
+  try{
+    const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:d.title||fname});
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+
+  downloadDocFile(d);
+  let n=(s?.phone||'').replace(/\D/g,'');
+  if(n&&n[0]==='0')n='972'+n.slice(1);
+  const url=n?`https://wa.me/${n}`:'https://web.whatsapp.com/';
+  window.open(url,'_blank','noopener');
+  toast(`תמונת המסמך ${fname} ירדה — צרף אותה בשיחת הווטסאפ שנפתחה.`);
 }
 
 const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
@@ -813,9 +825,13 @@ document.addEventListener('click',e=>{
     window.print();
     setTimeout(()=>document.body.classList.remove('printing-doc'),500);
   }
-  if(a==='shareDoc'){
+  if(a==='waDoc'){
     const d=db.docs.find(x=>x.id===b.dataset.id);
-    if(d)shareOrDownloadDoc(d);
+    if(d)sendDocToWhatsApp(d);
+  }
+  if(a==='downloadDoc'){
+    const d=db.docs.find(x=>x.id===b.dataset.id);
+    if(d)downloadDocFile(d);
   }
   if(a==='clearDocFilter'){D={sid:'',date:'',q:''};vDocs()}
   if(b.dataset.del){
