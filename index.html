@@ -306,13 +306,6 @@ async function processDocFile(file){
   return {dataUrl,mime:'image/jpeg',fileName:file.name};
 }
 
-function dataUrlToFile(dataUrl,name,mime){
-  const arr=dataUrl.split(','),bstr=atob(arr[1]);
-  let n=bstr.length;const u8=new Uint8Array(n);
-  while(n--)u8[n]=bstr.charCodeAt(n);
-  return new File([u8],name,{type:mime});
-}
-
 function docFileName(d){
   const ext=d.mime==='application/pdf'?'.pdf':'.jpg';
   const base=(d.title||d.fileName||'מסמך').replace(/[\\/:*?"<>|]/g,'-');
@@ -401,18 +394,10 @@ function downloadDocFile(d){
   a.remove();
 }
 
-async function sendDocToWhatsApp(d){
+function sendDocToWhatsApp(d){
   const fname=docFileName(d);
   const s=sup(d.sid);
   const phone=normPhone(s?.phone);
-  try{
-    const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file]});
-      return;
-    }
-  }catch(e){if(e&&e.name==='AbortError')return}
-
   downloadDocFile(d);
   if(phone){
     window.open(`https://wa.me/${phone}`,'_blank','noopener');
