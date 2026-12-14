@@ -319,6 +319,13 @@ function docFileName(d){
   return base.toLowerCase().endsWith(ext)?base:base+ext;
 }
 
+function normPhone(phone){
+  let n=(phone||'').replace(/\D/g,'');
+  if(!n)return'';
+  if(n[0]==='0')n='972'+n.slice(1);
+  return n;
+}
+
 /* ---------- Document Viewer / Editor / Print / Share Modal ---------- */
 function openDocModal(docId,startEdit=false){
   const d=db.docs.find(x=>x.id===docId);
@@ -397,6 +404,7 @@ function downloadDocFile(d){
 async function sendDocToWhatsApp(d){
   const fname=docFileName(d);
   const s=sup(d.sid);
+  const phone=normPhone(s?.phone);
   try{
     const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
     if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -406,14 +414,15 @@ async function sendDocToWhatsApp(d){
   }catch(e){if(e&&e.name==='AbortError')return}
 
   downloadDocFile(d);
-  let n=(s?.phone||'').replace(/\D/g,'');
-  if(n&&n[0]==='0')n='972'+n.slice(1);
-  const url=n?`https://wa.me/${n}`:'https://web.whatsapp.com/';
-  window.open(url,'_blank','noopener');
-  toast(`תמונת המסמך ${fname} ירדה — צרף אותה בווטסאפ שנפתח.`);
+  if(phone){
+    window.open(`https://wa.me/${phone}`,'_blank','noopener');
+    toast(`נפתח ווטסאפ למספר ${s.phone} והקובץ ${fname} ירד לצרף.`);
+  }else{
+    toast(`הקובץ ${fname} ירד — אין מספר טלפון רשום בכרטסת.`);
+  }
 }
 
-const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
+const waUrl=(s,text)=>{const n=normPhone(s.phone);if(!n)return'';return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
 const waBtn=(s,text)=>{const u=waUrl(s,text);return u?`<a class="wa" href="${u}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>`:'<span class="sub">אין טלפון לשליחה</span>'};
 
 const entRow=(t,o={})=>{const s=sup(t.sid),pay=t.type==='pay',dc=docForTx(t.id);
