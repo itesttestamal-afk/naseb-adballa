@@ -15,7 +15,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Heebo,"Segoe UI",Arial,sans-serif}
-.wrap{max-width:780px;margin:0 auto;padding:16px 14px 48px}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 48px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
 .brand-logo{height:34px;width:auto;max-width:120px;object-fit:contain;border-radius:8px}
@@ -33,10 +33,12 @@ h2{font-size:17px;margin:22px 0 8px}
 input,select,button,textarea{font:inherit;color:inherit}
 input,select,textarea{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
 input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button,a.btn{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-block}
+button,a.btn{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:disabled{opacity:.6;cursor:not-allowed}
 button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 button.dng{color:var(--w);padding:5px 10px;font-size:13px}
+button.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+button.doc-has{background:var(--soft);color:var(--acc);border-color:var(--acc);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end}
 .login-grid{display:grid;grid-template-columns:1fr;gap:10px}
 label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
@@ -50,12 +52,12 @@ a.nm:hover{color:var(--acc)}
 .sub{font-size:13px;color:var(--mute)}
 .w{color:var(--w)}.p{color:var(--p)}
 .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:4px}
-.ent{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.ent{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
 .ent b{margin-inline-start:auto}
 .cmid{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
 .tag{padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid currentColor;white-space:nowrap}
 .tag.work{color:var(--w)}.tag.pay{color:var(--p)}
-.wa{background:#1a7f45;color:#fff;border-radius:10px;padding:6px 12px;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap}
+.wa{background:#1a7f45;color:#fff;border:1px solid #1a7f45;border-radius:10px;padding:8px 14px;text-decoration:none;font-weight:500;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .stat{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .stat span{display:block;font-size:13px;color:var(--mute)}
@@ -68,10 +70,11 @@ textarea{width:100%;min-height:120px}
 textarea.code{font:13px/1.4 monospace;direction:ltr}
 .scroll{overflow-x:auto}
 label.row{flex-direction:row;color:var(--ink);font-size:14px;cursor:pointer}
-table{width:100%;border-collapse:collapse;min-width:600px;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:14px}
 th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
 th{color:var(--mute);font-weight:500;font-size:13px}
-.toast{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:20;text-align:center}
+.act-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.toast{position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:40;text-align:center}
 .pv{overflow:hidden}
 .sheet{--ink:#000;--mute:#444;--line:#999;--w:#a02c1f;--p:#0f6a4f;--surf:#fff;position:relative;width:210mm;min-height:297mm;padding:12mm;margin:0 auto;background:#fff;color:#000;box-shadow:0 1px 8px rgba(0,0,0,.25);font-size:13px}
 .sheet>*{position:relative;z-index:1}
@@ -91,8 +94,37 @@ th{color:var(--mute);font-weight:500;font-size:13px}
 .sheet tr{break-inside:avoid}
 .sig{margin-top:40px;width:220px;margin-inline-start:auto;text-align:center;break-inside:avoid}
 .sig .ln{border-top:1px solid #000;margin-bottom:4px}
+
+/* Documents & Modal */
+.doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.doc-card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.doc-thumb{width:100%;height:140px;object-fit:cover;border-radius:8px;background:var(--bg);border:1px solid var(--line);cursor:pointer}
+.doc-pdf-box{width:100%;height:140px;border-radius:8px;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--acc);font-weight:700;cursor:pointer;gap:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(12,18,30,.72);z-index:30;display:flex;align-items:center;justify-content:center;padding:12px}
+.modal{background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:780px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.modal-body{padding:14px 16px;overflow-y:auto;flex:1}
+.modal-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
+.doc-view-img{max-width:100%;max-height:60vh;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--line);background:#fff}
+.doc-view-pdf{width:100%;height:60vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.file-pick{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px dashed var(--acc);color:var(--acc);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:500;font-size:14px}
+
 @page{size:A4;margin:12mm}
-@media print{html,body{background:#fff}:root{padding:0}.wrap{padding:0;max-width:none}.top,.noprint{display:none!important}.pv{zoom:1!important;overflow:visible}.sheet{width:auto;min-height:0;padding:0;box-shadow:none}.sheet>.wm{position:fixed}}
+@media print{
+  html,body{background:#fff}
+  :root{padding:0}
+  .wrap{padding:0;max-width:none}
+  .top,.noprint{display:none!important}
+  .pv{zoom:1!important;overflow:visible}
+  .sheet{width:auto;min-height:0;padding:0;box-shadow:none}
+  .sheet>.wm{position:fixed}
+  body.printing-doc .wrap,body.printing-doc .toast{display:none!important}
+  body.printing-doc .modal-bg{position:static;background:none;padding:0;display:block}
+  body.printing-doc .modal{box-shadow:none;border:0;max-width:none;max-height:none;border-radius:0}
+  body.printing-doc .modal-head,body.printing-doc .modal-foot,body.printing-doc .no-doc-print{display:none!important}
+  body.printing-doc .modal-body{padding:0;overflow:visible}
+  body.printing-doc .doc-view-img{max-height:none;width:100%;border:0}
+}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -100,11 +132,36 @@ th{color:var(--mute);font-weight:500;font-size:13px}
 <div class="wrap">
   <div class="top">
     <div class="brand"><img class="brand-logo" src="naseb1.jpg" alt="לוגו כרטסת ספקים" onerror="this.style.display='none'"><span>כרטסת ספקים</span></div>
-    <nav id="nav" hidden><a href="#today" data-v="today">דוח יומי</a><a href="#suppliers" data-v="suppliers">ספקים</a><a href="#reports" data-v="reports">דוחות</a><a href="#search" data-v="search">חיפוש</a></nav>
+    <nav id="nav" hidden>
+      <a href="#today" data-v="today">דוח יומי</a>
+      <a href="#suppliers" data-v="suppliers">ספקים</a>
+      <a href="#docs" data-v="docs">מסמכים</a>
+      <a href="#reports" data-v="reports">דוחות</a>
+      <a href="#search" data-v="search">חיפוש</a>
+    </nav>
     <button id="lo" data-act="logout" hidden>יציאה</button>
   </div>
   <main id="app"></main>
 </div>
+
+<!-- Hidden input for quick attaching file to an existing transaction row -->
+<input type="file" id="quickDocInput" accept="image/*,application/pdf" hidden>
+
+<!-- Document Viewer & Editor Modal -->
+<div class="modal-bg" id="docModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <div>
+        <strong id="dmTitle" style="font-size:18px">צפייה במסמך</strong>
+        <div class="sub" id="dmSub"></div>
+      </div>
+      <button class="sm" data-act="closeDoc">סגירה ✕</button>
+    </div>
+    <div class="modal-body" id="dmBody"></div>
+    <div class="modal-foot" id="dmFoot"></div>
+  </div>
+</div>
+
 <div class="toast noprint" id="toast" role="status" hidden></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -125,10 +182,10 @@ const LOGO='naseb1.jpg';
 const SCHOOL='בית ספר אלוגדאן הרב תחומי',ADMIN='נסיב עבדאללה',ROLE='מנהל אדמיניסטרטיבי';
 const TYPES={work:'עבודה',pay:'שילמתי לו'};
 const METH={check:'צ׳ק',cash:'מזומן',card:'אשראי',bank:'העברה בנקאית'};
-let db={suppliers:[],tx:[]};
+let db={suppliers:[],tx:[],docs:[]};
 const mig=t=>{if(t.type==='exp')t.type='work';else if(t.type==='inc'){t.type='pay';t.paid=true;t.method=t.method||''}if(t.type==='work')t.paid=true};
 const migrate=()=>db.tx.forEach(mig);
-let fdb,auth,UID=null,unsubs=[],ready={s:false,t:false},pending=false;
+let fdb,auth,UID=null,unsubs=[],ready={s:false,t:false,d:false},pending=false;
 const configured=!!firebaseConfig.apiKey;
 if(configured){
   const fapp=initializeApp(firebaseConfig);auth=getAuth(fapp);
@@ -138,18 +195,32 @@ const P=p=>`users/${UID}/${p}`;
 const fail=e=>{console.error(e);toast('השמירה נכשלה. בדקו חיבור לאינטרנט.')};
 const putS=x=>setDoc(doc(fdb,P('suppliers/'+x.id)),x).catch(fail);
 const putT=x=>setDoc(doc(fdb,P('tx/'+x.id)),x).catch(fail);
-const delT=id=>deleteDoc(doc(fdb,P('tx/'+id))).catch(fail);
-const delS=id=>{const b=writeBatch(fdb);b.delete(doc(fdb,P('suppliers/'+id)));db.tx.filter(t=>t.sid===id).forEach(t=>b.delete(doc(fdb,P('tx/'+t.id))));return b.commit().catch(fail)};
+const putD=x=>setDoc(doc(fdb,P('docs/'+x.id)),x).catch(fail);
+const delD=id=>deleteDoc(doc(fdb,P('docs/'+id))).catch(fail);
+const delT=id=>{
+  db.docs.filter(d=>d.txId===id).forEach(d=>delD(d.id));
+  db.docs=db.docs.filter(d=>d.txId!==id);
+  return deleteDoc(doc(fdb,P('tx/'+id))).catch(fail);
+};
+const delS=id=>{
+  const b=writeBatch(fdb);
+  b.delete(doc(fdb,P('suppliers/'+id)));
+  db.tx.filter(t=>t.sid===id).forEach(t=>b.delete(doc(fdb,P('tx/'+t.id))));
+  db.docs.filter(d=>d.sid===id).forEach(d=>b.delete(doc(fdb,P('docs/'+d.id))));
+  return b.commit().catch(fail);
+};
 function startSync(){
-  ready={s:false,t:false};
+  ready={s:false,t:false,d:false};
   const er=e=>{console.error(e);toast('שגיאת סנכרון. בדקו הרשאות וחיבור.')};
   unsubs.push(onSnapshot(collection(fdb,P('suppliers')),sn=>{db.suppliers=sn.docs.map(d=>d.data());ready.s=true;refresh()},er));
   unsubs.push(onSnapshot(collection(fdb,P('tx')),sn=>{db.tx=sn.docs.map(d=>d.data());migrate();ready.t=true;refresh()},er));
+  unsubs.push(onSnapshot(collection(fdb,P('docs')),sn=>{db.docs=sn.docs.map(d=>d.data());ready.d=true;refresh()},er));
   app.innerHTML='<div class="empty">טוען נתונים…</div>';
 }
-function stopSync(){unsubs.forEach(f=>f());unsubs=[];ready={s:false,t:false};db={suppliers:[],tx:[]}}
+function stopSync(){unsubs.forEach(f=>f());unsubs=[];ready={s:false,t:false,d:false};db={suppliers:[],tx:[],docs:[]}}
 function refresh(){
-  if(!(ready.s&&ready.t))return;
+  if(!(ready.s&&ready.t&&ready.d))return;
+  if(!$('docModal').hidden)return;
   const a=document.activeElement;
   if(a&&app.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'&&a.type!=='file'){pending=true;return}
   pending=false;render();
@@ -179,6 +250,7 @@ const fd=s=>s?s.split('-').reverse().join('/'):'';
 const money=n=>'₪'+Number(n).toLocaleString('he-IL',{maximumFractionDigits:2});
 const uid=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID().slice(0,12):Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sup=id=>db.suppliers.find(s=>s.id===id);
+const docForTx=txId=>db.docs.find(d=>d.txId===txId);
 const tot=l=>{let w=0,p=0;l.forEach(t=>{if(t.type==='work')w+=t.amount;else if(t.paid)p+=t.amount});return{w,p,d:w-p}};
 const debtB=d=>`<b class="${d>0?'w':'p'}">${money(d)}</b>`;
 const byName=(a,b)=>a.name.localeCompare(b.name,'he');
@@ -186,13 +258,155 @@ const byDate=(a,b)=>a.date.localeCompare(b.date)||(a.created||0)-(b.created||0);
 const ledger=id=>db.tx.filter(t=>t.sid===id).sort(byDate);
 let day=today(),tt;
 let R={sid:'',f:'',t:'',sel:new Set()};
+let D={sid:'',date:'',q:''};
+let quickTarget=null;
+let activeDocId=null,editingDoc=false;
+
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+
+/* ---------- File Processing & Compression for Firestore ---------- */
+async function processDocFile(file){
+  if(!file)return null;
+  const isPdf=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf');
+  if(isPdf){
+    if(file.size>720*1024){
+      toast('קובץ PDF גדול מדי (מעל 700KB). מומלץ לצרף תמונה/סריקה או PDF דחוס.');
+      return null;
+    }
+    const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)});
+    return {dataUrl,mime:'application/pdf',fileName:file.name};
+  }
+  if(!file.type.startsWith('image/')){
+    toast('נא לבחור קובץ תמונה (JPG/PNG) או PDF.');
+    return null;
+  }
+  const dataUrl=await new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const maxW=1300;
+        let w=img.width,h=img.height;
+        if(w>maxW){h=Math.round(h*(maxW/w));w=maxW}
+        const c=document.createElement('canvas');
+        c.width=w;c.height=h;
+        const ctx=c.getContext('2d');
+        ctx.fillStyle='#ffffff';
+        ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        let out=c.toDataURL('image/jpeg',0.78);
+        if(out.length>850000)out=c.toDataURL('image/jpeg',0.58);
+        res(out);
+      };
+      img.onerror=rej;
+      img.src=r.result;
+    };
+    r.onerror=rej;
+    r.readAsDataURL(file);
+  });
+  return {dataUrl,mime:'image/jpeg',fileName:file.name};
+}
+
+function dataUrlToFile(dataUrl,name,mime){
+  const arr=dataUrl.split(','),bstr=atob(arr[1]);
+  let n=bstr.length;const u8=new Uint8Array(n);
+  while(n--)u8[n]=bstr.charCodeAt(n);
+  return new File([u8],name,{type:mime});
+}
+
+/* ---------- Document Viewer / Editor / Print / Share Modal ---------- */
+function openDocModal(docId,startEdit=false){
+  const d=db.docs.find(x=>x.id===docId);
+  if(!d){toast('המסמך לא נמצא.');return}
+  activeDocId=docId;
+  editingDoc=startEdit;
+  renderDocModal();
+  $('docModal').hidden=false;
+}
+function closeDocModal(){
+  $('docModal').hidden=true;
+  activeDocId=null;
+  editingDoc=false;
+  document.body.classList.remove('printing-doc');
+  render();
+}
+function renderDocModal(){
+  const d=db.docs.find(x=>x.id===activeDocId);
+  if(!d){closeDocModal();return}
+  const s=sup(d.sid);
+  const tx=d.txId?db.tx.find(t=>t.id===d.txId):null;
+  $('dmTitle').textContent=d.title||d.fileName||'מסמך סרוק';
+  $('dmSub').textContent=`${s?s.name:'ללא ספק'} • ${fd(d.date)}${tx?` • ${TYPES[tx.type]} (${money(tx.amount)})`:''}`;
+
+  if(editingDoc){
+    const sl=[...db.suppliers].sort(byName);
+    $('dmBody').innerHTML=`
+      <form id="fEditDoc" class="grid" style="grid-template-columns:1fr;gap:10px">
+        <label>כותרת / תיאור המסמך<input name="title" value="${esc(d.title||'')}" placeholder="למשל: קבלה / חשבונית מס" required></label>
+        <div class="grid">
+          <label>ספק / לקוח<select name="sid" required>${sl.map(x=>`<option value="${x.id}" ${x.id===d.sid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+          <label>תאריך מסמך<input type="date" name="date" value="${d.date}" required></label>
+        </div>
+        <label>החלפת קובץ סרוק (אופציונלי)<input type="file" name="file" accept="image/*,application/pdf"></label>
+        <div class="bar" style="margin-top:6px">
+          <button class="pri">שמירת שינויים</button>
+          <button type="button" data-act="cancelEditDoc">ביטול</button>
+        </div>
+      </form>`;
+    $('dmFoot').innerHTML='';
+    return;
+  }
+
+  const isPdf=d.mime==='application/pdf';
+  const preview=isPdf
+    ?`<iframe class="doc-view-pdf" src="${d.dataUrl}" title="${esc(d.title||'מסמך')}"></iframe>`
+    :`<img class="doc-view-img" src="${d.dataUrl}" alt="${esc(d.title||'מסמך')}">`;
+
+  const infoBox=`<div class="panel no-doc-print" style="margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px">
+    <div><b>ספק/לקוח:</b> ${esc(s?s.name:'לא משויך')}</div>
+    <div><b>תאריך:</b> ${fd(d.date)}</div>
+    ${tx?`<div><b>תנועה:</b> <span class="tag ${tx.type}">${TYPES[tx.type]}</span> ${money(tx.amount)} ${tx.note?'('+esc(tx.note)+')':''}</div>`:''}
+  </div>`;
+
+  $('dmBody').innerHTML=infoBox+preview;
+
+  const waText=`שלום ${s?s.name:''},\nמצורף מסמך מתאריך ${fd(d.date)}${d.title?' - '+d.title:''}${tx?`\nעבור ${TYPES[tx.type]} בסך ${money(tx.amount)}`:''}.`;
+  const waLink=s?waUrl(s,waText):'';
+
+  $('dmFoot').innerHTML=`
+    ${waLink?`<a class="wa" href="${waLink}" target="_blank" rel="noopener">שליחה בוואטסאפ ללקוח</a>`:''}
+    <button class="pri" data-act="shareDoc" data-id="${d.id}">שיתוף / הורדת קובץ לשליחה</button>
+    <button data-act="printDoc">הדפסה</button>
+    <button data-act="editDoc">ערוך מסמך</button>
+    <button class="dng" data-del="doc" data-id="${d.id}" style="margin-inline-start:auto">מחיקה</button>
+  `;
+}
+
+async function shareOrDownloadDoc(d){
+  const ext=d.mime==='application/pdf'?'.pdf':'.jpg';
+  const base=(d.title||d.fileName||'מסמך').replace(/[\\/:*?"<>|]/g,'-');
+  const fname=base.toLowerCase().endsWith(ext)?base:base+ext;
+  try{
+    const file=dataUrlToFile(d.dataUrl,fname,d.mime||'image/jpeg');
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:d.title||'מסמך',text:`מסמך מתאריך ${fd(d.date)}`});
+      return;
+    }
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');
+  a.href=d.dataUrl;
+  a.download=fname;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast('הקובץ ירד למחשב — כעת ניתן לגרור/לצרף אותו בהודעת הווטסאפ ללקוח.');
+}
 
 const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
 const waBtn=(s,text)=>{const u=waUrl(s,text);return u?`<a class="wa" href="${u}" target="_blank" rel="noopener">שליחה בוואטסאפ</a>`:'<span class="sub">אין טלפון לשליחה</span>'};
 
-const entRow=(t,o={})=>{const s=sup(t.sid),pay=t.type==='pay';
-  return `<div class="ent"><span class="tag ${t.type}">${TYPES[t.type]}</span>${o.sup?`<a class="nm" href="#sup-${t.sid}">${esc(s?s.name:'ספק שנמחק')}</a>`:''}${o.date?`<span class="sub">${fd(t.date)}</span>`:''}${pay&&t.method?`<span class="sub">${METH[t.method]}</span>`:''}${t.note?`<span class="sub">${esc(t.note)}</span>`:''}<b class="${pay?'p':'w'}">${money(t.amount)}</b>${pay?`<label class="chk"><input type="checkbox" data-act="paid" data-id="${t.id}" ${t.paid?'checked':''}>שולם</label>`:''}</div>`};
+const entRow=(t,o={})=>{const s=sup(t.sid),pay=t.type==='pay',dc=docForTx(t.id);
+  return `<div class="ent"><span class="tag ${t.type}">${TYPES[t.type]}</span>${o.sup?`<a class="nm" href="#sup-${t.sid}">${esc(s?s.name:'ספק שנמחק')}</a>`:''}${o.date?`<span class="sub">${fd(t.date)}</span>`:''}${pay&&t.method?`<span class="sub">${METH[t.method]}</span>`:''}${t.note?`<span class="sub">${esc(t.note)}</span>`:''}<b class="${pay?'p':'w'}">${money(t.amount)}</b>${dc?`<button class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 צפייה במסמך</button>`:`<button class="sm" data-act="attachTx" data-tx="${t.id}" data-sid="${t.sid}" data-date="${t.date}">📎 צרף מסמך</button>`}${pay?`<label class="chk"><input type="checkbox" data-act="paid" data-id="${t.id}" ${t.paid?'checked':''}>שולם</label>`:''}</div>`};
 
 /* ---------- Excel ---------- */
 const mk=(rows,w)=>{const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=w.map(x=>({wch:x}));return ws};
@@ -203,20 +417,20 @@ function saveX(wb,name){
 }
 function exportAll(){
   if(typeof XLSX==='undefined'){saveX();return}
-  const wb=book(),sl=[...db.suppliers].sort(byName);let W=0,P=0,D=0;
-  const rows=sl.map(s=>{const t=tot(db.tx.filter(x=>x.sid===s.id));W+=t.w;P+=t.p;D+=t.d;return[s.name,s.phone||'',t.w,t.p,t.d]});
-  XLSX.utils.book_append_sheet(wb,mk([[SCHOOL],['ריכוז ספקים: '+fd(today())],[],['שם ספק','טלפון','סה״כ עבודות','סה״כ שילמתי לו','חוב שאני חייב לו'],...rows,[],['סה״כ','',W,P,D]],[28,16,16,18,20]),'ספקים');
-  const all=[...db.tx].sort(byDate).map(t=>{const s=sup(t.sid);return[s?s.name:'ספק שנמחק',fd(t.date),TYPES[t.type],t.method?METH[t.method]:'',t.note||'',t.amount,t.type==='pay'?(t.paid?'כן':'מתוכנן'):'']});
-  XLSX.utils.book_append_sheet(wb,mk([['ספק','תאריך','סוג','שיטת תשלום','הערה','סכום','שולם בפועל'],...all],[26,12,12,16,28,12,12]),'כל הרישומים');
+  const wb=book(),sl=[...db.suppliers].sort(byName);let W=0,P=0,D2=0;
+  const rows=sl.map(s=>{const t=tot(db.tx.filter(x=>x.sid===s.id));W+=t.w;P+=t.p;D2+=t.d;return[s.name,s.phone||'',t.w,t.p,t.d]});
+  XLSX.utils.book_append_sheet(wb,mk([[SCHOOL],['ריכוז ספקים: '+fd(today())],[],['שם ספק','טלפון','סה״כ עבודות','סה״כ שילמתי לו','חוב שאני חייב לו'],...rows,[],['סה״כ','',W,P,D2]],[28,16,16,18,20]),'ספקים');
+  const all=[...db.tx].sort(byDate).map(t=>{const s=sup(t.sid);return[s?s.name:'ספק שנמחק',fd(t.date),TYPES[t.type],t.method?METH[t.method]:'',t.note||'',t.amount,t.type==='pay'?(t.paid?'כן':'מתוכנן'):'',docForTx(t.id)?'כן':'']});
+  XLSX.utils.book_append_sheet(wb,mk([['ספק','תאריך','סוג','שיטת תשלום','הערה','סכום','שולם בפועל','מסמך מצורף'],...all],[26,12,12,16,28,12,12,14]),'כל הרישומים');
   saveX(wb,'ספקים-'+today()+'.xlsx');
 }
 function exportSup(id){
   const s=sup(id);if(!s)return;
   if(typeof XLSX==='undefined'){saveX();return}
   const l=ledger(id),t=tot(l);let run=0;
-  const rows=l.map(x=>{if(x.type==='work')run+=x.amount;else if(x.paid)run-=x.amount;const pay=x.type==='pay';return[fd(x.date),TYPES[x.type],((pay&&x.method?METH[x.method]+' ':'')+(x.note||'')).trim(),pay?'':x.amount,pay?x.amount:'',run,pay&&!x.paid?'מתוכנן':'']});
+  const rows=l.map(x=>{if(x.type==='work')run+=x.amount;else if(x.paid)run-=x.amount;const pay=x.type==='pay';return[fd(x.date),TYPES[x.type],((pay&&x.method?METH[x.method]+' ':'')+(x.note||'')).trim(),pay?'':x.amount,pay?x.amount:'',run,pay&&!x.paid?'מתוכנן':'',docForTx(x.id)?'כן':'']});
   const wb=book();
-  XLSX.utils.book_append_sheet(wb,mk([[SCHOOL],['כרטסת ספק'],['שם הספק:',s.name],['טלפון:',s.phone||''],['תאריך הפקה:',fd(today())],[],['תאריך','סוג','פירוט','עבודה','שילמתי לו','חוב שנותר','סטטוס'],...rows,[],['סה״כ','','',t.w,t.p,t.d,''],[],[],['חתימה: '+ADMIN+', '+ROLE]],[12,14,32,14,14,14,12]),'כרטסת');
+  XLSX.utils.book_append_sheet(wb,mk([[SCHOOL],['כרטסת ספק'],['שם הספק:',s.name],['טלפון:',s.phone||''],['תאריך הפקה:',fd(today())],[],['תאריך','סוג','פירוט','עבודה','שילמתי לו','חוב שנותר','סטטוס','מסמך'],...rows,[],['סה״כ','','',t.w,t.p,t.d,'',''],[],[],['חתימה: '+ADMIN+', '+ROLE]],[12,14,32,14,14,14,12,10]),'כרטסת');
   saveX(wb,'כרטסת-'+s.name+'.xlsx');
 }
 
@@ -251,19 +465,38 @@ function vSups(){
 function supList(){
   const q=($('q')?.value||'').trim().toLowerCase();
   const l=db.suppliers.filter(s=>!q||s.name.toLowerCase().includes(q)||(s.phone||'').includes(q)).sort(byName);
-  $('list').innerHTML=l.length?l.map(s=>`<div class="row"><div class="main"><a class="nm" href="#sup-${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.phone||'ללא טלפון')}</span></div><div style="text-align:end"><span class="sub">חוב שאני חייב</span><br>${debtB(tot(db.tx.filter(x=>x.sid===s.id)).d)}</div></div>`).join(''):`<div class="empty">${db.suppliers.length?'לא נמצאו ספקים.':'עדיין אין ספקים. הוסיפו את הראשון בטופס למעלה.'}</div>`;
+  $('list').innerHTML=l.length?l.map(s=>{
+    const dcCount=db.docs.filter(d=>d.sid===s.id).length;
+    return `<div class="row"><div class="main"><a class="nm" href="#sup-${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.phone||'ללא טלפון')}${dcCount?` • 📄 ${dcCount} מסמכים`:''}</span></div><div style="text-align:end"><span class="sub">חוב שאני חייב</span><br>${debtB(tot(db.tx.filter(x=>x.sid===s.id)).d)}</div></div>`;
+  }).join(''):`<div class="empty">${db.suppliers.length?'לא נמצאו ספקים.':'עדיין אין ספקים. הוסיפו את הראשון בטופס למעלה.'}</div>`;
 }
 
 function vSup(id){
   const s=sup(id);
   if(!s){app.innerHTML='<a class="back" href="#suppliers">חזרה לספקים</a><div class="empty">הספק לא נמצא.</div>';return}
   const l=ledger(id),t=tot(l);let run=0;
-  const rows=l.map(x=>{const pay=x.type==='pay';if(!pay)run+=x.amount;else if(x.paid)run-=x.amount;
-    return `<tr><td>${fd(x.date)}</td><td><span class="tag ${x.type}">${TYPES[x.type]}</span> ${pay&&x.method?esc(METH[x.method]):''} ${esc(x.note)}</td><td class="w">${pay?'':money(x.amount)}</td><td class="p">${pay?money(x.amount):''}${pay&&!x.paid?' <span class="sub">מתוכנן</span>':''}</td><td><b>${money(run)}</b></td><td>${pay?`<label class="chk"><input type="checkbox" data-act="paid" data-id="${x.id}" ${x.paid?'checked':''}>שולם</label>`:''}<button class="dng" data-del="tx" data-id="${x.id}">מחיקה</button></td></tr>`}).join('');
+  const rows=l.map(x=>{
+    const pay=x.type==='pay';if(!pay)run+=x.amount;else if(x.paid)run-=x.amount;
+    const dc=docForTx(x.id);
+    const docBtn=dc
+      ?`<button class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 צפה במסמך</button>`
+      :`<button class="sm" data-act="attachTx" data-tx="${x.id}" data-sid="${id}" data-date="${x.date}">📎 צרף מסמך</button>`;
+    return `<tr>
+      <td>${fd(x.date)}</td>
+      <td><span class="tag ${x.type}">${TYPES[x.type]}</span> ${pay&&x.method?esc(METH[x.method]):''} ${esc(x.note)}</td>
+      <td class="w">${pay?'':money(x.amount)}</td>
+      <td class="p">${pay?money(x.amount):''}${pay&&!x.paid?' <span class="sub">מתוכנן</span>':''}</td>
+      <td><b>${money(run)}</b></td>
+      <td><div class="act-cell">${docBtn}${pay?`<label class="chk"><input type="checkbox" data-act="paid" data-id="${x.id}" ${x.paid?'checked':''}>שולם</label>`:''}<button class="dng" data-del="tx" data-id="${x.id}">מחיקה</button></div></td>
+    </tr>`;
+  }).join('');
+
+  const supDocs=db.docs.filter(d=>d.sid===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+
   app.innerHTML=`<a class="back" href="#today">חזרה לדוח היומי</a>
   <div class="bar" style="justify-content:space-between"><div><h1 style="margin:0">${esc(s.name)}</h1>${s.phone?`<a href="tel:${esc(s.phone)}" class="nm">${esc(s.phone)}</a>`:'<span class="sub">ללא טלפון</span>'}</div><div class="bar" style="margin:0"><button data-act="esup">עריכת שם וטלפון</button><button class="dng" data-del="sup" data-id="${id}">מחיקת ספק</button></div></div>
   <form class="panel grid" id="fEdit" hidden style="margin-bottom:12px"><label>שם ספק<input name="name" value="${esc(s.name)}" required></label><label>מספר טלפון<input name="phone" type="tel" inputmode="tel" value="${esc(s.phone||'')}"></label><button class="pri">שמירה</button><button type="button" data-act="esupx">ביטול</button></form>
-  <div class="bar"><button data-act="xsup" data-id="${id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${id}">מסמך להדפסה</a></div>
+  <div class="bar"><button data-act="xsup" data-id="${id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${id}">מסמך להדפסה</a><button data-act="attachSup" data-sid="${id}">📎 צרף מסמך כללי לכרטסת</button></div>
   <div class="stats"><div class="stat"><span>סה״כ עבודות שעבד אצלי</span><b class="w">${money(t.w)}</b></div><div class="stat"><span>סה״כ שילמתי לו</span><b class="p">${money(t.p)}</b></div><div class="stat"><span>חוב שאני חייב לו</span>${debtB(t.d)}</div></div>
   <form class="panel grid" id="fTx" data-sid="${id}">
    <label>סוג רישום<select name="type" id="ty"><option value="work">עבודה שעבד אצלי (מוסיף לחוב)</option><option value="pay">שילמתי לו (מקטין את החוב)</option></select></label>
@@ -271,9 +504,76 @@ function vSup(id){
    <label>סכום<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
    <label id="lm" hidden>שיטת תשלום<select name="method"><option value="check">צ׳ק</option><option value="cash">מזומן</option><option value="card">אשראי</option><option value="bank">העברה בנקאית</option></select></label>
    <label>הערה<input name="note"></label>
+   <label>צירוף מסמך / קבלה (אופציונלי)<input type="file" name="docFile" accept="image/*,application/pdf"></label>
    <label class="chk" id="lp" hidden><input type="checkbox" name="paid" checked>שולם בפועל</label>
    <button class="pri">הוספה לכרטסת</button></form>
-  <h2>כרטסת</h2><div class="panel scroll">${l.length?`<table><thead><tr><th>תאריך</th><th>פירוט</th><th>עבודה</th><th>שילמתי</th><th>חוב שנותר</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">הכרטסת ריקה. הוסיפו עבודה או תשלום בטופס למעלה.</div>'}</div>`;
+  <h2>כרטסת ותנועות</h2><div class="panel scroll">${l.length?`<table><thead><tr><th>תאריך</th><th>פירוט</th><th>עבודה</th><th>שילמתי</th><th>חוב שנותר</th><th>מסמך ופעולות</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">הכרטסת ריקה. הוסיפו עבודה או תשלום בטופס למעלה.</div>'}</div>
+  <h2>מסמכים סרוקים בכרטסת (${supDocs.length})</h2>
+  ${supDocs.length?`<div class="doc-grid">${supDocs.map(d=>renderDocCard(d,false)).join('')}</div>`:'<div class="panel empty">אין עדיין מסמכים סרוקים בכרטסת זו.</div>'}`;
+}
+
+function renderDocCard(d,showSup=true){
+  const s=sup(d.sid);
+  const tx=d.txId?db.tx.find(t=>t.id===d.txId):null;
+  const isPdf=d.mime==='application/pdf';
+  return `<div class="doc-card">
+    ${isPdf
+      ?`<div class="doc-pdf-box" data-act="viewDoc" data-id="${d.id}"><span style="font-size:28px">📄</span><span>קובץ PDF</span></div>`
+      :`<img class="doc-thumb" src="${d.dataUrl}" alt="${esc(d.title||'מסמך')}" data-act="viewDoc" data-id="${d.id}">`}
+    <div class="main">
+      <strong style="font-size:15px">${esc(d.title||d.fileName||'מסמך סרוק')}</strong>
+      ${showSup?`<span class="sub">ספק/לקוח: <b>${esc(s?s.name:'לא משויך')}</b></span>`:''}
+      <span class="sub">תאריך: ${fd(d.date)}${tx?` • ${TYPES[tx.type]} ${money(tx.amount)}`:''}</span>
+    </div>
+    <div class="bar" style="margin:0;gap:5px">
+      <button class="sm pri" data-act="viewDoc" data-id="${d.id}">צפייה / שליחה</button>
+      <button class="sm" data-act="editDocId" data-id="${d.id}">ערוך</button>
+      <button class="dng" data-del="doc" data-id="${d.id}">מחיקה</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- Documents Tab ---------- */
+function vDocs(){
+  const sl=[...db.suppliers].sort(byName);
+  if(D.sid&&!sup(D.sid))D.sid='';
+  app.innerHTML=`<h1>מסמכים וסריקות</h1>
+  <form class="panel grid" id="fUploadDoc" style="margin-bottom:14px">
+    <label>שיוך לספק / לקוח<select name="sid" required><option value="">בחרו ספק / לקוח</option>${sl.map(s=>`<option value="${s.id}" ${s.id===D.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label>תאריך מסמך<input type="date" name="date" value="${D.date||today()}" required></label>
+    <label>כותרת / תיאור<input name="title" placeholder="למשל: קבלה, חשבונית, הזמנה"></label>
+    <label>בחירת קובץ מתיקיית סריקות<input type="file" name="file" accept="image/*,application/pdf" required></label>
+    <button class="pri">שמירת מסמך בענן</button>
+  </form>
+  <h2>איתור מסמכים לפי לקוח ותאריך</h2>
+  <div class="panel grid" style="margin-bottom:12px">
+    <label>סינון לפי ספק / לקוח<select id="ds"><option value="">כל הספקים / הלקוחות</option>${sl.map(s=>`<option value="${s.id}" ${s.id===D.sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+    <label>סינון לפי תאריך<input type="date" id="dd" value="${D.date}"></label>
+    <label>חיפוש לפי כותרת<input id="dq" value="${esc(D.q)}" placeholder="הקלידו שם מסמך..."></label>
+    <button type="button" data-act="clearDocFilter">ניקוי סינון</button>
+  </div>
+  <div id="docsList"></div>`;
+  docsListRender();
+}
+
+function docsListRender(){
+  const listEl=$('docsList');if(!listEl)return;
+  const q=(D.q||'').trim().toLowerCase();
+  const filtered=db.docs.filter(d=>{
+    if(D.sid&&d.sid!==D.sid)return false;
+    if(D.date&&d.date!==D.date)return false;
+    if(q){
+      const s=sup(d.sid);
+      const matchTitle=(d.title||'').toLowerCase().includes(q)||(d.fileName||'').toLowerCase().includes(q);
+      const matchSup=s&&s.name.toLowerCase().includes(q);
+      if(!matchTitle&&!matchSup)return false;
+    }
+    return true;
+  }).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+
+  listEl.innerHTML=filtered.length
+    ?`<div class="doc-grid">${filtered.map(d=>renderDocCard(d,true)).join('')}</div>`
+    :`<div class="panel empty">${db.docs.length?'לא נמצאו מסמכים התואמים לסינון.':'עדיין לא צורפו מסמכים. צרפו מסמך בטופס למעלה או מתוך שורות התנועה בכרטסת.'}</div>`;
 }
 
 function vPrint(id){
@@ -318,7 +618,7 @@ function repBody(){
   if(!s){b.innerHTML='<div class="empty">בחרו ספק כדי להציג את הרישומים שלו.</div>';return}
   const l=repList();
   b.innerHTML=`<h2>בחירת רישומים לשליחה</h2><div class="bar"><button data-act="rall">בחירת הכול</button><button data-act="rwork">עבודות בלבד</button><button data-act="rpay">תשלומים בלבד</button><button data-act="rnone">ניקוי בחירה</button></div>
-  <div class="panel">${l.length?l.map(x=>{const pay=x.type==='pay';return `<label class="row"><input type="checkbox" data-act="rsel" data-id="${x.id}" ${R.sel.has(x.id)?'checked':''}><span class="tag ${x.type}">${TYPES[x.type]}</span><span class="main"><span>${fd(x.date)}</span><span class="sub">${pay&&x.method?METH[x.method]+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</span></span><b class="${pay?'p':'w'}">${money(x.amount)}</b></label>`}).join(''):'<div class="empty">אין רישומים בתאריכים שנבחרו.</div>'}</div>
+  <div class="panel">${l.length?l.map(x=>{const pay=x.type==='pay',dc=docForTx(x.id);return `<label class="row"><input type="checkbox" data-act="rsel" data-id="${x.id}" ${R.sel.has(x.id)?'checked':''}><span class="tag ${x.type}">${TYPES[x.type]}</span><span class="main"><span>${fd(x.date)}</span><span class="sub">${pay&&x.method?METH[x.method]+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</span></span>${dc?`<button type="button" class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 מסמך</button>`:''}<b class="${pay?'p':'w'}">${money(x.amount)}</b></label>`}).join(''):'<div class="empty">אין רישומים בתאריכים שנבחרו.</div>'}</div>
   <h2>ההודעה לספק</h2><div class="panel"><div class="sub" id="rc"></div><textarea id="rm" style="margin-top:6px"></textarea><div class="msg" id="rw" hidden>ההודעה ארוכה מאוד וייתכן שלא תישלח במלואה. צמצמו את הבחירה או שלחו לספק את מסמך ההדפסה כקובץ.</div><div class="bar" style="margin:8px 0 0" id="rl"></div></div>
   <h2>מסמכים</h2><div class="bar"><button data-act="xsup" data-id="${s.id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${s.id}">מסמך להדפסה</a></div>`;
   repMsgRefresh();
@@ -346,14 +646,14 @@ function searchRes(){
 }
 
 function render(){
-  if(!UID||!(ready.s&&ready.t))return;
+  if(!UID||!(ready.s&&ready.t&&ready.d))return;
   const h=location.hash.slice(1)||'today';
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===h||((h.startsWith('sup-')||h.startsWith('print-'))&&a.dataset.v==='suppliers')));
-  if(h.startsWith('sup-'))vSup(h.slice(4));else if(h.startsWith('print-'))vPrint(h.slice(6));else({today:vToday,suppliers:vSups,search:vSearch,reports:vReports}[h]||vToday)();
+  if(h.startsWith('sup-'))vSup(h.slice(4));else if(h.startsWith('print-'))vPrint(h.slice(6));else({today:vToday,suppliers:vSups,docs:vDocs,search:vSearch,reports:vReports}[h]||vToday)();
 }
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 
-document.addEventListener('submit',e=>{
+document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,d=new FormData(f),btn=f.querySelector('button.pri');
   if(f.id==='fLogin'){
     const m=$('lm');m.textContent='נכנס…';if(btn)btn.disabled=true;
@@ -366,13 +666,105 @@ document.addEventListener('submit',e=>{
   }
   if(f.id==='fEdit'){const sid=location.hash.slice(5),x=sup(sid);if(x){x.name=d.get('name').trim();x.phone=d.get('phone').trim();putS(x);vSup(sid)}}
   if(f.id==='fTx'){
+    if(btn)btn.disabled=true;
     const pay=d.get('type')==='pay';
-    const nt={id:uid(),sid:f.dataset.sid,type:d.get('type'),amount:parseFloat(d.get('amount'))||0,date:d.get('date'),note:d.get('note').trim(),method:pay?d.get('method'):'',paid:pay?!!d.get('paid'):true,created:Date.now()};
-    db.tx.push(nt);putT(nt);vSup(f.dataset.sid);
+    const txId=uid();
+    const sid=f.dataset.sid;
+    const date=d.get('date');
+    const note=d.get('note').trim();
+    const docFile=f.elements.docFile?.files?.[0];
+    let docObj=null;
+    if(docFile){
+      toast('מעבד ושומר מסמך…');
+      const proc=await processDocFile(docFile);
+      if(proc){
+        docObj={
+          id:uid(),
+          sid,
+          txId,
+          date,
+          title:note||`${TYPES[d.get('type')]} - ${fd(date)}`,
+          fileName:proc.fileName,
+          mime:proc.mime,
+          dataUrl:proc.dataUrl,
+          created:Date.now()
+        };
+      }
+    }
+    const nt={id:txId,sid,type:d.get('type'),amount:parseFloat(d.get('amount'))||0,date,note,method:pay?d.get('method'):'',paid:pay?!!d.get('paid'):true,created:Date.now()};
+    db.tx.push(nt);putT(nt);
+    if(docObj){db.docs.push(docObj);putD(docObj);toast('התנועה והמסמך נשמרו בענן!')}
+    vSup(sid);
+  }
+  if(f.id==='fUploadDoc'){
+    const file=f.elements.file?.files?.[0];
+    if(!file)return;
+    if(btn)btn.disabled=true;
+    toast('מעלה מסמך לענן…');
+    const proc=await processDocFile(file);
+    if(btn)btn.disabled=false;
+    if(!proc)return;
+    const sid=d.get('sid');
+    const date=d.get('date');
+    const title=d.get('title').trim()||proc.fileName;
+    const docObj={id:uid(),sid,txId:'',date,title,fileName:proc.fileName,mime:proc.mime,dataUrl:proc.dataUrl,created:Date.now()};
+    db.docs.push(docObj);
+    putD(docObj);
+    toast('המסמך נשמר בהצלחה בענן!');
+    vDocs();
+  }
+  if(f.id==='fEditDoc'){
+    const docObj=db.docs.find(x=>x.id===activeDocId);
+    if(!docObj)return;
+    if(btn)btn.disabled=true;
+    docObj.title=d.get('title').trim();
+    docObj.sid=d.get('sid');
+    docObj.date=d.get('date');
+    const newFile=f.elements.file?.files?.[0];
+    if(newFile){
+      const proc=await processDocFile(newFile);
+      if(proc){
+        docObj.dataUrl=proc.dataUrl;
+        docObj.mime=proc.mime;
+        docObj.fileName=proc.fileName;
+      }
+    }
+    putD(docObj);
+    editingDoc=false;
+    toast('המסמך עודכן!');
+    renderDocModal();
   }
 });
-document.addEventListener('change',e=>{
+
+document.addEventListener('change',async e=>{
   const t=e.target;
+  if(t.id==='quickDocInput'&&t.files[0]&&quickTarget){
+    const file=t.files[0];
+    const target={...quickTarget};
+    quickTarget=null;
+    t.value='';
+    toast('מעבד ומצרף מסמך…');
+    const proc=await processDocFile(file);
+    if(!proc)return;
+    const tx=target.txId?db.tx.find(x=>x.id===target.txId):null;
+    const title=tx?(tx.note||`${TYPES[tx.type]} - ${fd(tx.date)}`):(proc.fileName||'מסמך סרוק');
+    const docObj={
+      id:uid(),
+      sid:target.sid,
+      txId:target.txId||'',
+      date:target.date||today(),
+      title,
+      fileName:proc.fileName,
+      mime:proc.mime,
+      dataUrl:proc.dataUrl,
+      created:Date.now()
+    };
+    db.docs.push(docObj);
+    putD(docObj);
+    toast('המסמך צורף ונשמר בכרטסת!');
+    render();
+    return;
+  }
   if(t.dataset.act==='paid'){const x=db.tx.find(v=>v.id===t.dataset.id);if(x){x.paid=t.checked;putT(x);render()}}
   if(t.id==='dayIn'&&t.value){day=t.value;vToday()}
   if(t.id==='impf'&&t.files[0])importOld(t.files[0]);
@@ -381,15 +773,25 @@ document.addEventListener('change',e=>{
   if(t.id==='rf'||t.id==='rt'){R[t.id==='rf'?'f':'t']=t.value;R.sel=new Set(repList().map(x=>x.id));repBody()}
   if(t.dataset.act==='rsel'){t.checked?R.sel.add(t.dataset.id):R.sel.delete(t.dataset.id);repMsgRefresh()}
   if(['sf','st','sy'].includes(t.id))searchRes();
+  if(t.id==='ds'){D.sid=t.value;docsListRender()}
+  if(t.id==='dd'){D.date=t.value;docsListRender()}
 });
+
 document.addEventListener('input',e=>{
   const i=e.target.id;
   if(i==='q')supList();
   if(i==='hq')homeList();
   if(i==='sn')searchRes();
   if(i==='rm')repLink();
+  if(i==='dq'){D.q=e.target.value;docsListRender()}
 });
+
 document.addEventListener('click',e=>{
+  const viewTrigger=e.target.closest('[data-act="viewDoc"]');
+  if(viewTrigger){
+    openDocModal(viewTrigger.dataset.id,false);
+    return;
+  }
   const b=e.target.closest('button');if(!b)return;
   const a=b.dataset.act;
   if(a==='prev'||a==='next'){const d=new Date(day+'T12:00:00');d.setDate(d.getDate()+(a==='next'?1:-1));day=iso(d);vToday()}
@@ -401,10 +803,39 @@ document.addEventListener('click',e=>{
   if(['rall','rwork','rpay','rnone'].includes(a)){const m={rall:()=>true,rwork:x=>x.type==='work',rpay:x=>x.type==='pay',rnone:()=>false};R.sel=new Set(repList().filter(m[a]).map(x=>x.id));repBody()}
   if(a==='esup'){$('fEdit').hidden=false;$('fEdit').elements.name.focus()}
   if(a==='esupx')$('fEdit').hidden=true;
+  if(a==='attachTx'){
+    quickTarget={txId:b.dataset.tx,sid:b.dataset.sid,date:b.dataset.date};
+    $('quickDocInput').click();
+  }
+  if(a==='attachSup'){
+    quickTarget={txId:'',sid:b.dataset.sid,date:today()};
+    $('quickDocInput').click();
+  }
+  if(a==='closeDoc')closeDocModal();
+  if(a==='editDoc'){editingDoc=true;renderDocModal()}
+  if(a==='editDocId'){openDocModal(b.dataset.id,true)}
+  if(a==='cancelEditDoc'){editingDoc=false;renderDocModal()}
+  if(a==='printDoc'){
+    document.body.classList.add('printing-doc');
+    window.print();
+    setTimeout(()=>document.body.classList.remove('printing-doc'),500);
+  }
+  if(a==='shareDoc'){
+    const d=db.docs.find(x=>x.id===b.dataset.id);
+    if(d)shareOrDownloadDoc(d);
+  }
+  if(a==='clearDocFilter'){D={sid:'',date:'',q:''};vDocs()}
   if(b.dataset.del){
     if(!b.dataset.armed){b.dataset.armed='1';b.textContent='בטוחים? לחצו שוב';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.del==='sup'?'מחיקת ספק':'מחיקה'}},4000);return}
     if(b.dataset.del==='tx'){const x=db.tx.find(v=>v.id===b.dataset.id);db.tx=db.tx.filter(v=>v.id!==b.dataset.id);delT(b.dataset.id);vSup(x.sid)}
-    else{delS(b.dataset.id);db.tx=db.tx.filter(v=>v.sid!==b.dataset.id);db.suppliers=db.suppliers.filter(v=>v.id!==b.dataset.id);location.hash='suppliers'}
+    else if(b.dataset.del==='doc'){
+      const id=b.dataset.id;
+      db.docs=db.docs.filter(v=>v.id!==id);
+      delD(id);
+      toast('המסמך נמחק.');
+      if(!$('docModal').hidden)closeDocModal();else render();
+    }
+    else{delS(b.dataset.id);db.tx=db.tx.filter(v=>v.sid!==b.dataset.id);db.docs=db.docs.filter(v=>v.sid!==b.dataset.id);db.suppliers=db.suppliers.filter(v=>v.id!==b.dataset.id);location.hash='suppliers'}
   }
 });
 if(configured){
