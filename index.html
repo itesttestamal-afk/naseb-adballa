@@ -107,7 +107,6 @@ th{color:var(--mute);font-weight:500;font-size:13px}
 .modal-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);background:var(--bg)}
 .doc-view-img{max-width:100%;max-height:60vh;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--line);background:#fff}
 .doc-view-pdf{width:100%;height:60vh;border:1px solid var(--line);border-radius:10px;background:#fff}
-.file-pick{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px dashed var(--acc);color:var(--acc);padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:500;font-size:14px}
 
 @page{size:A4;margin:12mm}
 @media print{
@@ -144,7 +143,7 @@ th{color:var(--mute);font-weight:500;font-size:13px}
   <main id="app"></main>
 </div>
 
-<!-- Hidden input for quick attaching file to an existing transaction row -->
+<!-- Hidden input for attaching file to an existing transaction row -->
 <input type="file" id="quickDocInput" accept="image/*,application/pdf" hidden>
 
 <!-- Document Viewer & Editor Modal -->
@@ -192,7 +191,7 @@ if(configured){
   try{fdb=initializeFirestore(fapp,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fdb=getFirestore(fapp)}
 }
 const P=p=>`users/${UID}/${p}`;
-const fail=e=>{console.error(e);toast('השמירה נכשלה. בדקו חיבור לאינטרנט.')};
+const fail=e=>{console.error(e);toast('השמירה ב-Firebase נכשלה. בדקו חיבור לאינטרנט.')};
 const putS=x=>setDoc(doc(fdb,P('suppliers/'+x.id)),x).catch(fail);
 const putT=x=>setDoc(doc(fdb,P('tx/'+x.id)),x).catch(fail);
 const putD=x=>setDoc(doc(fdb,P('docs/'+x.id)),x).catch(fail);
@@ -211,11 +210,11 @@ const delS=id=>{
 };
 function startSync(){
   ready={s:false,t:false,d:false};
-  const er=e=>{console.error(e);toast('שגיאת סנכרון. בדקו הרשאות וחיבור.')};
+  const er=e=>{console.error(e);toast('שגיאת סנכרון מול Firebase. בדקו הרשאות וחיבור.')};
   unsubs.push(onSnapshot(collection(fdb,P('suppliers')),sn=>{db.suppliers=sn.docs.map(d=>d.data());ready.s=true;refresh()},er));
   unsubs.push(onSnapshot(collection(fdb,P('tx')),sn=>{db.tx=sn.docs.map(d=>d.data());migrate();ready.t=true;refresh()},er));
   unsubs.push(onSnapshot(collection(fdb,P('docs')),sn=>{db.docs=sn.docs.map(d=>d.data());ready.d=true;refresh()},er));
-  app.innerHTML='<div class="empty">טוען נתונים…</div>';
+  app.innerHTML='<div class="empty">טוען נתונים מ-Firebase…</div>';
 }
 function stopSync(){unsubs.forEach(f=>f());unsubs=[];ready={s:false,t:false,d:false};db={suppliers:[],tx:[],docs:[]}}
 function refresh(){
@@ -349,7 +348,7 @@ function renderDocModal(){
         </div>
         <label>החלפת קובץ סרוק (אופציונלי)<input type="file" name="file" accept="image/*,application/pdf"></label>
         <div class="bar" style="margin-top:6px">
-          <button class="pri">שמירת שינויים</button>
+          <button class="pri">שמירת שינויים ל-Firebase</button>
           <button type="button" data-act="cancelEditDoc">ביטול</button>
         </div>
       </form>`;
@@ -374,7 +373,7 @@ function renderDocModal(){
   const waLink=s?waUrl(s,waText):'';
 
   $('dmFoot').innerHTML=`
-    ${waLink?`<a class="wa" href="${waLink}" target="_blank" rel="noopener">שליחה בוואטסאפ ללקוח</a>`:''}
+    ${waLink?`<a class="wa" href="${waLink}" target="_blank" rel="noopener">שליחה ללקוח (וואטסאפ)</a>`:''}
     <button class="pri" data-act="shareDoc" data-id="${d.id}">שיתוף / הורדת קובץ לשליחה</button>
     <button data-act="printDoc">הדפסה</button>
     <button data-act="editDoc">ערוך מסמך</button>
@@ -399,7 +398,7 @@ async function shareOrDownloadDoc(d){
   document.body.appendChild(a);
   a.click();
   a.remove();
-  toast('הקובץ ירד למחשב — כעת ניתן לגרור/לצרף אותו בהודעת הווטסאפ ללקוח.');
+  toast('הקובץ ירד — ניתן לצרף אותו מיד ללקוח.');
 }
 
 const waUrl=(s,text)=>{let n=(s.phone||'').replace(/\D/g,'');if(!n)return'';if(n[0]==='0')n='972'+n.slice(1);return'https://wa.me/'+n+'?text='+encodeURIComponent(text)};
@@ -465,10 +464,7 @@ function vSups(){
 function supList(){
   const q=($('q')?.value||'').trim().toLowerCase();
   const l=db.suppliers.filter(s=>!q||s.name.toLowerCase().includes(q)||(s.phone||'').includes(q)).sort(byName);
-  $('list').innerHTML=l.length?l.map(s=>{
-    const dcCount=db.docs.filter(d=>d.sid===s.id).length;
-    return `<div class="row"><div class="main"><a class="nm" href="#sup-${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.phone||'ללא טלפון')}${dcCount?` • 📄 ${dcCount} מסמכים`:''}</span></div><div style="text-align:end"><span class="sub">חוב שאני חייב</span><br>${debtB(tot(db.tx.filter(x=>x.sid===s.id)).d)}</div></div>`;
-  }).join(''):`<div class="empty">${db.suppliers.length?'לא נמצאו ספקים.':'עדיין אין ספקים. הוסיפו את הראשון בטופס למעלה.'}</div>`;
+  $('list').innerHTML=l.length?l.map(s=>`<div class="row"><div class="main"><a class="nm" href="#sup-${s.id}">${esc(s.name)}</a><span class="sub">${esc(s.phone||'ללא טלפון')}</span></div><div style="text-align:end"><span class="sub">חוב שאני חייב</span><br>${debtB(tot(db.tx.filter(x=>x.sid===s.id)).d)}</div></div>`).join(''):`<div class="empty">${db.suppliers.length?'לא נמצאו ספקים.':'עדיין אין ספקים. הוסיפו את הראשון בטופס למעלה.'}</div>`;
 }
 
 function vSup(id){
@@ -479,7 +475,7 @@ function vSup(id){
     const pay=x.type==='pay';if(!pay)run+=x.amount;else if(x.paid)run-=x.amount;
     const dc=docForTx(x.id);
     const docBtn=dc
-      ?`<button class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 צפה במסמך</button>`
+      ?`<button class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 צפייה במסמך</button>`
       :`<button class="sm" data-act="attachTx" data-tx="${x.id}" data-sid="${id}" data-date="${x.date}">📎 צרף מסמך</button>`;
     return `<tr>
       <td>${fd(x.date)}</td>
@@ -491,12 +487,10 @@ function vSup(id){
     </tr>`;
   }).join('');
 
-  const supDocs=db.docs.filter(d=>d.sid===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
-
   app.innerHTML=`<a class="back" href="#today">חזרה לדוח היומי</a>
   <div class="bar" style="justify-content:space-between"><div><h1 style="margin:0">${esc(s.name)}</h1>${s.phone?`<a href="tel:${esc(s.phone)}" class="nm">${esc(s.phone)}</a>`:'<span class="sub">ללא טלפון</span>'}</div><div class="bar" style="margin:0"><button data-act="esup">עריכת שם וטלפון</button><button class="dng" data-del="sup" data-id="${id}">מחיקת ספק</button></div></div>
   <form class="panel grid" id="fEdit" hidden style="margin-bottom:12px"><label>שם ספק<input name="name" value="${esc(s.name)}" required></label><label>מספר טלפון<input name="phone" type="tel" inputmode="tel" value="${esc(s.phone||'')}"></label><button class="pri">שמירה</button><button type="button" data-act="esupx">ביטול</button></form>
-  <div class="bar"><button data-act="xsup" data-id="${id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${id}">מסמך להדפסה</a><button data-act="attachSup" data-sid="${id}">📎 צרף מסמך כללי לכרטסת</button></div>
+  <div class="bar"><button data-act="xsup" data-id="${id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${id}">מסמך להדפסה</a></div>
   <div class="stats"><div class="stat"><span>סה״כ עבודות שעבד אצלי</span><b class="w">${money(t.w)}</b></div><div class="stat"><span>סה״כ שילמתי לו</span><b class="p">${money(t.p)}</b></div><div class="stat"><span>חוב שאני חייב לו</span>${debtB(t.d)}</div></div>
   <form class="panel grid" id="fTx" data-sid="${id}">
    <label>סוג רישום<select name="type" id="ty"><option value="work">עבודה שעבד אצלי (מוסיף לחוב)</option><option value="pay">שילמתי לו (מקטין את החוב)</option></select></label>
@@ -504,12 +498,10 @@ function vSup(id){
    <label>סכום<input name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required></label>
    <label id="lm" hidden>שיטת תשלום<select name="method"><option value="check">צ׳ק</option><option value="cash">מזומן</option><option value="card">אשראי</option><option value="bank">העברה בנקאית</option></select></label>
    <label>הערה<input name="note"></label>
-   <label>צירוף מסמך / קבלה (אופציונלי)<input type="file" name="docFile" accept="image/*,application/pdf"></label>
+   <label>צירוף מסמך (אופציונלי)<input type="file" name="docFile" accept="image/*,application/pdf"></label>
    <label class="chk" id="lp" hidden><input type="checkbox" name="paid" checked>שולם בפועל</label>
    <button class="pri">הוספה לכרטסת</button></form>
-  <h2>כרטסת ותנועות</h2><div class="panel scroll">${l.length?`<table><thead><tr><th>תאריך</th><th>פירוט</th><th>עבודה</th><th>שילמתי</th><th>חוב שנותר</th><th>מסמך ופעולות</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">הכרטסת ריקה. הוסיפו עבודה או תשלום בטופס למעלה.</div>'}</div>
-  <h2>מסמכים סרוקים בכרטסת (${supDocs.length})</h2>
-  ${supDocs.length?`<div class="doc-grid">${supDocs.map(d=>renderDocCard(d,false)).join('')}</div>`:'<div class="panel empty">אין עדיין מסמכים סרוקים בכרטסת זו.</div>'}`;
+  <h2>כרטסת ותנועות</h2><div class="panel scroll">${l.length?`<table><thead><tr><th>תאריך</th><th>פירוט</th><th>עבודה</th><th>שילמתי</th><th>חוב שנותר</th><th>מסמך ופעולות</th></tr></thead><tbody>${rows}</tbody></table>`:'<div class="empty">הכרטסת ריקה. הוסיפו עבודה או תשלום בטופס למעלה.</div>'}</div>`;
 }
 
 function renderDocCard(d,showSup=true){
@@ -526,7 +518,7 @@ function renderDocCard(d,showSup=true){
       <span class="sub">תאריך: ${fd(d.date)}${tx?` • ${TYPES[tx.type]} ${money(tx.amount)}`:''}</span>
     </div>
     <div class="bar" style="margin:0;gap:5px">
-      <button class="sm pri" data-act="viewDoc" data-id="${d.id}">צפייה / שליחה</button>
+      <button class="sm pri" data-act="viewDoc" data-id="${d.id}">צפייה במסמך</button>
       <button class="sm" data-act="editDocId" data-id="${d.id}">ערוך</button>
       <button class="dng" data-del="doc" data-id="${d.id}">מחיקה</button>
     </div>
@@ -543,7 +535,7 @@ function vDocs(){
     <label>תאריך מסמך<input type="date" name="date" value="${D.date||today()}" required></label>
     <label>כותרת / תיאור<input name="title" placeholder="למשל: קבלה, חשבונית, הזמנה"></label>
     <label>בחירת קובץ מתיקיית סריקות<input type="file" name="file" accept="image/*,application/pdf" required></label>
-    <button class="pri">שמירת מסמך בענן</button>
+    <button class="pri">שמירת מסמך ב-Firebase</button>
   </form>
   <h2>איתור מסמכים לפי לקוח ותאריך</h2>
   <div class="panel grid" style="margin-bottom:12px">
@@ -584,7 +576,7 @@ function vPrint(id){
     return `<tr><td>${fd(x.date)}</td><td>${TYPES[x.type]}</td><td>${pay&&x.method?esc(METH[x.method])+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</td><td>${pay?'':money(x.amount)}</td><td>${pay?money(x.amount):''}</td><td>${money(run)}</td></tr>`}).join('');
   app.innerHTML=`<div class="noprint"><a class="back" href="#sup-${id}">חזרה לכרטסת</a><div class="bar"><button class="pri" data-act="print">הדפסה / שמירה כ־PDF</button></div></div>
   <div class="pv" id="pv"><div class="sheet" id="sheet"><div class="wm"><img src="${LOGO}" alt="" onerror="this.parentElement.style.display='none'"></div>
-  <div class="sh"><img src="${LOGO}" alt="לוגו" onerror="this.style.display='none'"><div class="t"><div class="sn">${SCHOOL}</div><div>כרטסת ספק</div></div><div class="d">${fd(today())}</div></div>
+  <div class="sh"><img src="${LOGO}" alt="לוגו" onerror="this.parentElement.style.display='none'"><div class="t"><div class="sn">${SCHOOL}</div><div>כרטסת ספק</div></div><div class="d">${fd(today())}</div></div>
   <div class="sp"><div><span>שם הספק:</span> <b>${esc(s.name)}</b></div><div><span>טלפון:</span> <b>${esc(s.phone||'')}</b></div></div>
   <table><colgroup><col style="width:13%"><col style="width:12%"><col style="width:29%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>תאריך</th><th>סוג</th><th>פירוט</th><th>עבודה</th><th>שילמתי לו</th><th>חוב שנותר</th></tr></thead><tbody>${rows||'<tr><td colspan="6">אין רישומים.</td></tr>'}</tbody>
   <tfoot><tr><th colspan="3">סה״כ</th><th>${money(t.w)}</th><th>${money(t.p)}</th><th>${money(t.d)}</th></tr></tfoot></table>
@@ -618,7 +610,7 @@ function repBody(){
   if(!s){b.innerHTML='<div class="empty">בחרו ספק כדי להציג את הרישומים שלו.</div>';return}
   const l=repList();
   b.innerHTML=`<h2>בחירת רישומים לשליחה</h2><div class="bar"><button data-act="rall">בחירת הכול</button><button data-act="rwork">עבודות בלבד</button><button data-act="rpay">תשלומים בלבד</button><button data-act="rnone">ניקוי בחירה</button></div>
-  <div class="panel">${l.length?l.map(x=>{const pay=x.type==='pay',dc=docForTx(x.id);return `<label class="row"><input type="checkbox" data-act="rsel" data-id="${x.id}" ${R.sel.has(x.id)?'checked':''}><span class="tag ${x.type}">${TYPES[x.type]}</span><span class="main"><span>${fd(x.date)}</span><span class="sub">${pay&&x.method?METH[x.method]+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</span></span>${dc?`<button type="button" class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 מסמך</button>`:''}<b class="${pay?'p':'w'}">${money(x.amount)}</b></label>`}).join(''):'<div class="empty">אין רישומים בתאריכים שנבחרו.</div>'}</div>
+  <div class="panel">${l.length?l.map(x=>{const pay=x.type==='pay',dc=docForTx(x.id);return `<label class="row"><input type="checkbox" data-act="rsel" data-id="${x.id}" ${R.sel.has(x.id)?'checked':''}><span class="tag ${x.type}">${TYPES[x.type]}</span><span class="main"><span>${fd(x.date)}</span><span class="sub">${pay&&x.method?METH[x.method]+' ':''}${esc(x.note)}${pay&&!x.paid?' (מתוכנן)':''}</span></span>${dc?`<button type="button" class="sm doc-has" data-act="viewDoc" data-id="${dc.id}">📄 צפייה במסמך</button>`:''}<b class="${pay?'p':'w'}">${money(x.amount)}</b></label>`}).join(''):'<div class="empty">אין רישומים בתאריכים שנבחרו.</div>'}</div>
   <h2>ההודעה לספק</h2><div class="panel"><div class="sub" id="rc"></div><textarea id="rm" style="margin-top:6px"></textarea><div class="msg" id="rw" hidden>ההודעה ארוכה מאוד וייתכן שלא תישלח במלואה. צמצמו את הבחירה או שלחו לספק את מסמך ההדפסה כקובץ.</div><div class="bar" style="margin:8px 0 0" id="rl"></div></div>
   <h2>מסמכים</h2><div class="bar"><button data-act="xsup" data-id="${s.id}">ייצוא כרטסת לאקסל</button><a class="btn" href="#print-${s.id}">מסמך להדפסה</a></div>`;
   repMsgRefresh();
@@ -675,7 +667,7 @@ document.addEventListener('submit',async e=>{
     const docFile=f.elements.docFile?.files?.[0];
     let docObj=null;
     if(docFile){
-      toast('מעבד ושומר מסמך…');
+      toast('מעבד ושומר מסמך ב-Firebase…');
       const proc=await processDocFile(docFile);
       if(proc){
         docObj={
@@ -692,15 +684,20 @@ document.addEventListener('submit',async e=>{
       }
     }
     const nt={id:txId,sid,type:d.get('type'),amount:parseFloat(d.get('amount'))||0,date,note,method:pay?d.get('method'):'',paid:pay?!!d.get('paid'):true,created:Date.now()};
-    db.tx.push(nt);putT(nt);
-    if(docObj){db.docs.push(docObj);putD(docObj);toast('התנועה והמסמך נשמרו בענן!')}
+    db.tx.push(nt);
+    await putT(nt);
+    if(docObj){
+      db.docs.push(docObj);
+      await putD(docObj);
+      toast('נקלט ב-Firebase: התנועה והמסמך נשמרו!');
+    }
     vSup(sid);
   }
   if(f.id==='fUploadDoc'){
     const file=f.elements.file?.files?.[0];
     if(!file)return;
     if(btn)btn.disabled=true;
-    toast('מעלה מסמך לענן…');
+    toast('מעלה מסמך ל-Firebase…');
     const proc=await processDocFile(file);
     if(btn)btn.disabled=false;
     if(!proc)return;
@@ -709,8 +706,8 @@ document.addEventListener('submit',async e=>{
     const title=d.get('title').trim()||proc.fileName;
     const docObj={id:uid(),sid,txId:'',date,title,fileName:proc.fileName,mime:proc.mime,dataUrl:proc.dataUrl,created:Date.now()};
     db.docs.push(docObj);
-    putD(docObj);
-    toast('המסמך נשמר בהצלחה בענן!');
+    await putD(docObj);
+    toast('נקלט ב-Firebase! המסמך שמור בענן.');
     vDocs();
   }
   if(f.id==='fEditDoc'){
@@ -729,9 +726,9 @@ document.addEventListener('submit',async e=>{
         docObj.fileName=proc.fileName;
       }
     }
-    putD(docObj);
+    await putD(docObj);
     editingDoc=false;
-    toast('המסמך עודכן!');
+    toast('השינויים נקלטו ב-Firebase!');
     renderDocModal();
   }
 });
@@ -743,7 +740,7 @@ document.addEventListener('change',async e=>{
     const target={...quickTarget};
     quickTarget=null;
     t.value='';
-    toast('מעבד ומצרף מסמך…');
+    toast('מעבד ושומר מסמך ב-Firebase…');
     const proc=await processDocFile(file);
     if(!proc)return;
     const tx=target.txId?db.tx.find(x=>x.id===target.txId):null;
@@ -760,8 +757,8 @@ document.addEventListener('change',async e=>{
       created:Date.now()
     };
     db.docs.push(docObj);
-    putD(docObj);
-    toast('המסמך צורף ונשמר בכרטסת!');
+    await putD(docObj);
+    toast('נקלט ב-Firebase! המסמך צורף לתנועה.');
     render();
     return;
   }
@@ -807,10 +804,6 @@ document.addEventListener('click',e=>{
     quickTarget={txId:b.dataset.tx,sid:b.dataset.sid,date:b.dataset.date};
     $('quickDocInput').click();
   }
-  if(a==='attachSup'){
-    quickTarget={txId:'',sid:b.dataset.sid,date:today()};
-    $('quickDocInput').click();
-  }
   if(a==='closeDoc')closeDocModal();
   if(a==='editDoc'){editingDoc=true;renderDocModal()}
   if(a==='editDocId'){openDocModal(b.dataset.id,true)}
@@ -832,7 +825,7 @@ document.addEventListener('click',e=>{
       const id=b.dataset.id;
       db.docs=db.docs.filter(v=>v.id!==id);
       delD(id);
-      toast('המסמך נמחק.');
+      toast('המסמך נמחק מ-Firebase.');
       if(!$('docModal').hidden)closeDocModal();else render();
     }
     else{delS(b.dataset.id);db.tx=db.tx.filter(v=>v.sid!==b.dataset.id);db.docs=db.docs.filter(v=>v.sid!==b.dataset.id);db.suppliers=db.suppliers.filter(v=>v.id!==b.dataset.id);location.hash='suppliers'}
